@@ -1,0 +1,98 @@
+<!-- PAGE 3: HỢP ĐỒNG LAO ĐỘNG -->
+<div id="page-contracts" class="hidden space-y-6">
+  <div>
+    <h3 class="text-xl font-extrabold text-slate-800">Hợp đồng lao động</h3>
+    <p class="text-sm text-slate-500">Theo dõi dòng thời gian hiệu lực, lịch gia hạn và hồ sơ hợp đồng cá nhân</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+    <div class="flex items-center justify-between mb-4">
+      <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+        <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-timeline"></i></span>
+        Dòng thời gian hợp đồng
+      </h4>
+      <span class="text-xs text-slate-400 hidden sm:inline"><i class="fa-solid fa-arrows-left-right mr-1"></i>Cuộn ngang để xem các mốc</span>
+    </div>
+    <div id="contracts-timeline" class="flex items-stretch overflow-x-auto pb-3 pt-1">
+      <div class="text-sm text-slate-400 py-8 text-center w-full">Đang tải dòng thời gian...</div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100">
+      <h4 class="font-bold text-slate-800 text-sm">Danh sách hợp đồng lao động của tôi</h4>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+            <th class="py-3.5 px-4">Mã số hợp đồng</th>
+            <th class="py-3.5 px-4">Loại hợp đồng</th>
+            <th class="py-3.5 px-4">Thời hạn từ</th>
+            <th class="py-3.5 px-4">Thời hạn đến</th>
+            <th class="py-3.5 px-4">Trạng thái</th>
+          </tr>
+        </thead>
+        <tbody id="contracts-table-body" class="divide-y divide-slate-100 text-sm">
+          <tr><td colspan="5" class="py-8 text-center text-slate-400">Đang tải danh sách...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHI TIẾT HỢP ĐỒNG LAO ĐỘNG -->
+<div id="contract-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+      <div>
+        <h3 class="font-extrabold text-slate-800 text-lg">Chi tiết hợp đồng lao động</h3>
+        <p id="ct-detail-code" class="text-xs font-semibold text-sky-600 mt-0.5">--</p>
+      </div>
+      <button onclick="closeContractDetailModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+
+    <div class="space-y-4 text-sm">
+      <div class="flex items-start justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+        <div>
+          <div class="text-xs text-slate-500">Loại hợp đồng</div>
+          <div id="ct-detail-type" class="font-bold text-slate-800 mt-0.5">--</div>
+        </div>
+        <div id="ct-detail-status" class="shrink-0"></div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase">Thời hạn từ</div>
+          <div id="ct-detail-from" class="font-semibold text-slate-700 mt-0.5">--</div>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase">Thời hạn đến</div>
+          <div id="ct-detail-to" class="font-semibold text-slate-700 mt-0.5">--</div>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase">Ngày ký</div>
+          <div id="ct-detail-sign-date" class="font-semibold text-slate-700 mt-0.5">--</div>
+        </div>
+        <div class="p-3 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase">Ngày dự kiến ký gia hạn</div>
+          <div id="ct-detail-renewal" class="font-semibold text-amber-700 mt-0.5">--</div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl border border-slate-100">
+        <div class="text-xs text-slate-400 font-semibold uppercase mb-1">Ghi chú</div>
+        <div id="ct-detail-note" class="text-slate-600 text-xs leading-relaxed whitespace-pre-line">--</div>
+      </div>
+
+      <div class="p-3.5 rounded-xl border border-slate-100">
+        <div class="text-xs text-slate-400 font-semibold uppercase mb-2">File scan hợp đồng</div>
+        <div id="ct-detail-scan" class="text-xs"></div>
+      </div>
+    </div>
+
+    <div class="flex justify-end pt-5 mt-5 border-t border-slate-100">
+      <button onclick="closeContractDetailModal()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Đóng</button>
+    </div>
+  </div>
+</div>

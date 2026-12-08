@@ -1,3 +1,6 @@
+const OTP_COOLDOWN_KEY = 'msec_otp_cooldown_until';
+let otpCooldownInterval = null;
+
 function saveSession(user, token, expiresAt) {
   localStorage.setItem(SESSION_KEY, JSON.stringify({ user, token, expiresAt }));
 }
@@ -41,6 +44,92 @@ function switchAuthView(view) {
   ['login', 'forgot', 'reset'].forEach(v => {
     document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
   });
+  if (view === 'forgot' || view === 'reset') {
+    syncOtpCooldownUI();
+  }
+}
+
+/* ---------- BỘ ĐẾM NGƯỢC 3 PHÚT GỬI LẠI MÃ OTP ---------- */
+function setOtpCooldown(seconds = 180) {
+  const until = Date.now() + Number(seconds) * 1000;
+  localStorage.setItem(OTP_COOLDOWN_KEY, String(until));
+  syncOtpCooldownUI();
+}
+
+function getOtpCooldownRemaining() {
+  const until = Number(localStorage.getItem(OTP_COOLDOWN_KEY) || 0);
+  if (!until) return 0;
+  const remain = Math.ceil((until - Date.now()) / 1000);
+  if (remain <= 0) {
+    localStorage.removeItem(OTP_COOLDOWN_KEY);
+    return 0;
+  }
+  return remain;
+}
+
+function formatCountdownMMSS(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function syncOtpCooldownUI() {
+  const updateButtons = () => {
+    const remain = getOtpCooldownRemaining();
+    const btnForgot = document.getElementById('btn-forgot-submit');
+    const btnResend = document.getElementById('btn-resend-otp');
+
+    if (remain > 0) {
+      const timeStr = formatCountdownMMSS(remain);
+      if (btnForgot) {
+        btnForgot.disabled = true;
+        btnForgot.innerHTML = `<i class="fa-regular fa-clock mr-2"></i>Gửi lại mã sau ${timeStr}`;
+      }
+      if (btnResend) {
+        btnResend.disabled = true;
+        btnResend.innerHTML = `<i class="fa-regular fa-clock mr-1"></i>Gửi lại mã sau ${timeStr}`;
+      }
+    } else {
+      if (btnForgot) {
+        btnForgot.disabled = false;
+        btnForgot.innerHTML = `<i class="fa-regular fa-paper-plane mr-2"></i>Gửi mã xác nhận`;
+      }
+      if (btnResend) {
+        btnResend.disabled = false;
+        btnResend.innerHTML = `<i class="fa-solid fa-rotate-right mr-1"></i>Gửi lại mã xác nhận`;
+      }
+      if (otpCooldownInterval) {
+        clearInterval(otpCooldownInterval);
+        otpCooldownInterval = null;
+      }
+    }
+  };
+
+  updateButtons();
+  if (getOtpCooldownRemaining() > 0 && !otpCooldownInterval) {
+    otpCooldownInterval = setInterval(updateButtons, 1000);
+  }
+}
+
+async function resendForgotOtp() {
+  if (!resetTargetEmail) return switchAuthView('forgot');
+  if (getOtpCooldownRemaining() > 0) return;
+
+  showLoading(true, 'Đang gửi lại mã xác nhận...', 'Hệ thống đang tạo mã 4 số mới và gửi qua email');
+  try {
+    const res = await callAPI('forgotPassword', { email: resetTargetEmail });
+    showLoading(false);
+    if (!res.success) {
+      if (res.cooldownRemaining) setOtpCooldown(res.cooldownRemaining);
+      return showToast(res.message, 'error');
+    }
+
+    setOtpCooldown(res.cooldownSeconds || 180);
+    showToast(res.message, 'success');
+  } catch {
+    showLoading(false);
+    showToast('Không thể gửi lại mã xác nhận.', 'error');
+  }
 }
 
 async function loadLatestVersion() {
@@ -60,6 +149,8 @@ async function loadLatestVersion() {
 }
 
 function initAuthHandlers() {
+  syncOtpCooldownUI();
+
   document.getElementById('form-login').addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = document.getElementById('login-email').value.trim();
@@ -85,15 +176,21 @@ function initAuthHandlers() {
 
   document.getElementById('form-forgot').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (getOtpCooldownRemaining() > 0) return;
+
     const email = document.getElementById('forgot-email').value.trim();
     showLoading(true, 'Đang gửi mã xác nhận...', 'Hệ thống đang tạo mã xác nhận và gửi qua email');
     try {
       const res = await callAPI('forgotPassword', { email });
       showLoading(false);
-      if (!res.success) return showToast(res.message, 'error');
+      if (!res.success) {
+        if (res.cooldownRemaining) setOtpCooldown(res.cooldownRemaining);
+        return showToast(res.message, 'error');
+      }
 
       resetTargetEmail = email;
       document.getElementById('reset-email-label').textContent = email;
+      setOtpCooldown(res.cooldownSeconds || 180);
       showToast(res.message, 'success');
       switchAuthView('reset');
     } catch {
@@ -117,6 +214,8 @@ function initAuthHandlers() {
       showLoading(false);
       if (!res.success) return showToast(res.message, 'error');
 
+      localStorage.removeItem(OTP_COOLDOWN_KEY);
+      syncOtpCooldownUI();
       showToast(res.message, 'success');
       document.getElementById('form-reset').reset();
       switchAuthView('login');
