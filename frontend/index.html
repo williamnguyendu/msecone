@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MSEC One</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230284c7'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14L48 23V41L32 50L16 41V23L32 14Z' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M32 14V32M32 32L48 23M32 32L16 23M32 32V50' stroke='%2338bdf8' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- SPLASH SCREEN CHÀO MỪNG MSEC ONE -->
+  <div id="splash-screen" class="fixed inset-0 z-[90] bg-gradient-to-br from-sky-50 via-white to-blue-100 flex flex-col items-center justify-center p-6">
+    <div class="splash-logo-animate flex flex-col items-center text-center">
+      <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-2xl shadow-sky-500/35 text-4xl mb-5 ring-8 ring-sky-100">
+        <i class="fa-solid fa-cube"></i>
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-sky-600 to-blue-700 bg-clip-text text-transparent">
+        MSEC One
+      </h1>
+      <p class="text-xs font-bold uppercase tracking-[0.22em] text-slate-400 mt-2">
+        MSEC TECHNOLOGY SOLUTIONS
+      </p>
+      <div class="w-44 h-1.5 bg-sky-100 rounded-full overflow-hidden mt-6">
+        <div class="splash-bar-animate h-full bg-gradient-to-r from-sky-500 via-blue-600 to-cyan-400 rounded-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loading-overlay" class="hidden fixed inset-0 z-[70] bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md border border-sky-100">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+          <i class="fa-solid fa-microchip fa-spin text-lg"></i>
+        </div>
+        <div>
+          <h4 id="loading-title" class="font-bold text-slate-800 text-sm">Đang xác thực hệ thống...</h4>
+          <p id="loading-sub" class="text-xs text-slate-500">Vui lòng đợi trong giây lát</p>
+        </div>
+      </div>
+      <div class="w-full h-2.5 bg-sky-100 rounded-full overflow-hidden">
+        <div id="loading-bar" class="h-full bg-gradient-to-r from-sky-500 via-blue-600 to-cyan-400 rounded-full"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH SECTION -->
+  <section id="auth-section" class="min-h-screen relative overflow-hidden bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-100 flex items-center justify-center p-4">
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="float-block-1 absolute -top-12 -left-12 w-64 h-64 rounded-3xl bg-gradient-to-br from-sky-400/25 to-blue-500/20 border border-white/50 shadow-xl"></div>
+      <div class="float-block-2 absolute top-1/4 right-10 w-44 h-44 rounded-3xl bg-gradient-to-tr from-cyan-400/25 to-sky-300/20 border border-white/60 shadow-lg"></div>
+      <div class="float-block-3 absolute bottom-10 left-1/4 w-36 h-36 rounded-2xl bg-gradient-to-br from-blue-500/15 to-indigo-400/15 border border-white/50 shadow-lg"></div>
+      <div class="float-block-1 absolute -bottom-16 right-1/4 w-72 h-72 rounded-full bg-sky-300/20 blur-2xl"></div>
+    </div>
+
+    <div id="auth-card-wrapper" class="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <div class="lg:col-span-5 flex flex-col justify-between bg-gradient-to-br from-sky-600 via-blue-600 to-blue-700 text-white rounded-3xl p-8 shadow-2xl relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10"></div>
+        <div class="absolute -left-10 -bottom-10 w-48 h-48 rounded-full bg-cyan-400/15"></div>
+
+        <div class="relative z-10">
+          <div class="inline-flex items-center gap-2.5 bg-white/15 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-6 border border-white/20">
+            <i class="fa-solid fa-shield-halved text-cyan-300"></i>
+            MSEC TECHNOLOGY SOLUTIONS
+          </div>
+          <h1 class="text-3xl font-extrabold leading-tight mb-3">MSEC One</h1>
+          <p class="text-sky-100 text-sm leading-relaxed">Nền tảng vận hành doanh nghiệp</p>
+        </div>
+
+        <div class="relative z-10 mt-8 bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-200">
+              <i class="fa-solid fa-code-branch mr-1"></i> Phiên bản mới nhất
+            </span>
+            <span id="ver-date" class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium">--/--/----</span>
+          </div>
+          <h3 id="ver-name" class="font-bold text-base text-white mb-1">Đang tải thông tin phiên bản...</h3>
+          <p id="ver-content" class="text-xs text-sky-100 leading-relaxed">Đang đồng bộ từ hệ thống...</p>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 glass-card rounded-3xl p-8 md:p-10 border border-white">
+        <div id="view-login">
+          <div class="mb-7">
+            <h2 class="text-2xl font-extrabold text-slate-800">Đăng nhập tài khoản</h2>
+            <p class="text-sm text-slate-500 mt-1">Sử dụng tài khoản được cấp để truy cập hệ thống.</p>
+          </div>
+          <form id="form-login" class="space-y-5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email</label>
+              <div class="relative">
+                <i class="fa-regular fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="login-email" type="email" required placeholder="ten.nhanvien@congty.vn"
+                  class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm transition" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Mật khẩu</label>
+              <div class="relative">
+                <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input id="login-password" type="password" required placeholder="••••••••"
+                  class="w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm transition" />
+                <button type="button" onclick="togglePwd('login-password', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-600">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-sm">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-600">
+                <input id="login-remember" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                <span>Ghi nhớ đăng nhập</span>
+              </label>
+              <button type="button" onclick="switchAuthView('forgot')" class="text-sky-600 hover:text-blue-700 font-semibold">Quên mật khẩu?</button>
+            </div>
+            <button type="submit"
+              class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition transform active:scale-[0.99]">
+              <i class="fa-solid fa-right-to-bracket mr-2"></i>Đăng nhập
+            </button>
+          </form>
+        </div>
+
+        <div id="view-forgot" class="hidden">
+          <button onclick="switchAuthView('login')" class="text-xs font-semibold text-sky-600 hover:underline mb-4 inline-flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại đăng nhập
+          </button>
+          <h2 class="text-2xl font-extrabold text-slate-800">Quên mật khẩu</h2>
+          <p class="text-sm text-slate-500 mt-1 mb-6">Nhập email tài khoản, hệ thống sẽ gửi mã xác nhận về hộp thư của bạn.</p>
+          <form id="form-forgot" class="space-y-5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email đăng ký</label>
+              <input id="forgot-email" type="email" required placeholder="ten.nhanvien@congty.vn"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+            </div>
+            <button type="submit"
+              class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition">
+              <i class="fa-regular fa-paper-plane mr-2"></i>Gửi mã xác nhận
+            </button>
+          </form>
+        </div>
+
+        <div id="view-reset" class="hidden">
+          <button onclick="switchAuthView('login')" class="text-xs font-semibold text-sky-600 hover:underline mb-4 inline-flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại đăng nhập
+          </button>
+          <h2 class="text-2xl font-extrabold text-slate-800">Tạo mật khẩu mới</h2>
+          <p class="text-sm text-slate-500 mt-1 mb-6">Nhập mã xác nhận đã gửi đến <strong id="reset-email-label" class="text-sky-700"></strong> và mật khẩu mới.</p>
+          <form id="form-reset" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Mã đổi mật khẩu</label>
+              <input id="reset-code" type="text" maxlength="4" required placeholder="VD: 4829"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-center text-lg font-bold tracking-[0.5em]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Mật khẩu mới</label>
+              <input id="reset-new-pwd" type="password" required placeholder="Ít nhất 8 ký tự, gồm chữ và số"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Xác nhận lại mật khẩu</label>
+              <input id="reset-confirm-pwd" type="password" required placeholder="Nhập lại mật khẩu mới"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+            </div>
+            <button type="submit"
+              class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition">
+              <i class="fa-solid fa-check-double mr-2"></i>Xác nhận đổi mật khẩu
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP SECTION -->
+  <section id="app-section" class="hidden min-h-screen flex bg-slate-50">
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/40 z-30 lg:hidden"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="h-16 px-6 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-500/30 text-lg">
+            <i class="fa-solid fa-cube"></i>
+          </div>
+          <div>
+            <div class="font-extrabold text-slate-800 text-xl tracking-tight leading-none">MSEC One</div>
+            <div class="text-[11px] text-sky-600 font-medium mt-0.5">Quản lý nội bộ</div>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto p-4 space-y-6">
+        <div>
+          <button onclick="navigateTo('dashboard')" data-nav="dashboard"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+            <i class="fa-solid fa-house w-5 text-center"></i>
+            <span>Bảng điều khiển</span>
+          </button>
+        </div>
+
+        <div>
+          <p class="px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Tài chính</p>
+          <button onclick="navigateTo('payments')" data-nav="payments"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+            <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+            <span>Thanh toán chi phí</span>
+          </button>
+        </div>
+
+        <div>
+          <p class="px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Nhân sự</p>
+          <div class="space-y-1">
+            <button onclick="navigateTo('contracts')" data-nav="contracts"
+              class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+              <i class="fa-solid fa-file-contract w-5 text-center"></i>
+              <span>Hợp đồng lao động</span>
+            </button>
+            <button onclick="navigateTo('leaves')" data-nav="leaves"
+              class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+              <i class="fa-solid fa-calendar-minus w-5 text-center"></i>
+              <span>Nghỉ phép</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Hành chính</p>
+          <div class="space-y-1">
+            <button onclick="showToast('Chức năng Tài sản được cấp đang phát triển.', 'info')"
+              class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+              <i class="fa-solid fa-laptop w-5 text-center"></i>
+              <span>Tài sản được cấp</span>
+            </button>
+            <button onclick="showToast('Chức năng Yêu cầu giấy tờ hành chính đang phát triển.', 'info')"
+              class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+              <i class="fa-solid fa-file-lines w-5 text-center"></i>
+              <span>Yêu cầu giấy tờ hành chính</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+        <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Tài khoản</p>
+        <div class="space-y-1">
+          <button onclick="navigateTo('change-password')" data-nav="change-password"
+            class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+            <i class="fa-solid fa-key w-5 text-center"></i>
+            <span>Đổi mật khẩu</span>
+          </button>
+          <button onclick="logout()"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition text-left">
+            <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i>
+            <span>Thoát đăng nhập</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-white/90 backdrop-blur border-b border-slate-200 px-4 lg:px-8 flex items-center justify-between gap-3 sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 shrink-0">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h2 id="page-title" class="font-bold text-slate-800 text-base lg:text-lg truncate">Bảng điều khiển</h2>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+          <!-- Chuông thông báo -->
+          <div class="relative" id="notif-wrapper">
+            <button type="button" onclick="toggleNotificationDropdown(event)"
+              class="relative w-10 h-10 rounded-xl bg-slate-100/80 hover:bg-sky-50 border border-slate-200/80 text-slate-600 hover:text-sky-600 flex items-center justify-center transition">
+              <i class="fa-regular fa-bell text-base"></i>
+              <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">0</span>
+            </button>
+
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50">
+              <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <span class="font-bold text-slate-800 text-sm">Thông báo</span>
+                <button type="button" onclick="markAllNotificationsRead()" class="text-[11px] font-semibold text-sky-600 hover:underline">Đánh dấu đã đọc tất cả</button>
+              </div>
+              <div id="notif-dropdown-list" class="divide-y divide-slate-100 max-h-80 overflow-y-auto"></div>
+              <div class="p-2.5 border-t border-slate-100 bg-slate-50/70 text-center">
+                <button type="button" onclick="document.getElementById('notif-dropdown').classList.add('hidden'); navigateTo('notifications')"
+                  class="text-xs font-bold text-sky-600 hover:text-sky-700">Xem tất cả thông báo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-2 bg-slate-100/80 border border-slate-200/80 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700">
+            <i class="fa-solid fa-circle-user text-sky-600 text-base"></i>
+            <span id="header-user-name">--</span>
+          </div>
+          <div class="flex items-center gap-2 bg-sky-50 border border-sky-100 text-sky-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+            <i class="fa-regular fa-clock text-sky-500"></i>
+            <span id="vn-clock">--/--/---- --:--</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
+
+        <!-- PAGE 1: DASHBOARD -->
+        <div id="page-dashboard" class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="h-24 bg-gradient-to-r from-sky-500 via-blue-600 to-cyan-500"></div>
+            <div class="px-6 pb-6 bg-white">
+              <div class="flex flex-col sm:flex-row sm:items-start gap-5">
+                <div class="-mt-12 shrink-0 relative group w-24 h-24">
+                  <img id="user-avatar" src="" alt="Avatar" referrerpolicy="no-referrer"
+                    class="w-24 h-24 rounded-2xl object-cover border-4 border-white shadow-lg bg-sky-100" />
+                  <button type="button" onclick="triggerAvatarUpload()" title="Đổi ảnh đại diện"
+                    class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border-2 border-white shadow-md flex items-center justify-center text-xs transition">
+                    <i class="fa-solid fa-camera"></i>
+                  </button>
+                  <input id="avatar-file-input" type="file" accept="image/*" class="hidden" onchange="onAvatarFileSelected(event)" />
+                </div>
+
+                <div class="flex-1 pt-3">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <h3 id="user-fullname" class="text-2xl font-extrabold text-slate-800 leading-tight">--</h3>
+                    <span id="user-status" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">--</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 text-sm text-slate-600">
+                    <div class="flex items-center gap-2"><i class="fa-regular fa-envelope text-sky-500"></i><span id="user-email">--</span></div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-venus-mars text-sky-500"></i><span>Giới tính: <strong id="user-gender">--</strong></span></div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-cake-candles text-sky-500"></i><span>Ngày sinh: <strong id="user-dob">--</strong></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-receipt"></i></span>
+                    Yêu cầu thanh toán của tôi
+                  </h4>
+                  <p class="text-xs text-slate-500 mt-0.5">Chờ xem xét • Yêu cầu điều chỉnh • Đang xử lý</p>
+                </div>
+                <button onclick="navigateTo('payments')" class="text-xs font-semibold text-sky-600 hover:underline">
+                  Xem tất cả <i class="fa-solid fa-chevron-right ml-1"></i>
+                </button>
+              </div>
+              <div id="dashboard-payments-list" class="divide-y divide-slate-100 flex-1"></div>
+            </div>
+
+            <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-calendar-minus"></i></span>
+                    Danh sách đơn nghỉ phép
+                  </h4>
+                  <p class="text-xs text-slate-500 mt-0.5">Các đơn nghỉ phép đang Chờ duyệt</p>
+                </div>
+                <button onclick="navigateTo('leaves')" class="text-xs font-semibold text-sky-600 hover:underline">
+                  Xem tất cả <i class="fa-solid fa-chevron-right ml-1"></i>
+                </button>
+              </div>
+              <div id="dashboard-leaves-list" class="divide-y divide-slate-100 flex-1"></div>
+            </div>
+          </div>
+
+          <!-- CALENDAR LỊCH SỰ KIỆN -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                  <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"><i class="fa-regular fa-calendar-check"></i></span>
+                  Lịch sự kiện & Nghỉ phép
+                </h4>
+                <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 mt-1.5">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-400"></span>Ngày lễ</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-400"></span>Sự kiện</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-500"></span>Ngày kỷ niệm</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span>Nghỉ phép đã duyệt</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changeDashboardCalMonth(-1)" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-sky-50 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                <span id="dash-cal-month-label" class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 text-xs font-extrabold min-w-[115px] text-center">--</span>
+                <button type="button" onclick="changeDashboardCalMonth(1)" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-sky-50 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+              </div>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-bold text-slate-400 mb-2">
+              <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="text-rose-400">T7</div><div class="text-rose-400">CN</div>
+            </div>
+            <div id="dashboard-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- PAGE 2: THANH TOÁN CHI PHÍ -->
+        <div id="page-payments" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Thanh toán chi phí</h3>
+              <p class="text-sm text-slate-500">Quản lý, theo dõi và điều chỉnh các yêu cầu thanh toán nội bộ</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="openWorkflowModal()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-sky-200 text-sky-700 text-sm font-bold shadow-sm hover:bg-sky-50 transition">
+                <i class="fa-solid fa-diagram-project"></i> Xem quy trình xử lý
+              </button>
+              <button onclick="openCreatePaymentModal()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-bold shadow-md shadow-sky-500/25 hover:from-sky-600 hover:to-blue-700 transition">
+                <i class="fa-solid fa-plus"></i> Tạo yêu cầu mới
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-amber-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">Chờ xem xét</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-regular fa-hourglass-half"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-800" id="stat-wait-total">0 ₫</div>
+              <div class="text-xs text-slate-500 mt-1">Tổng số yêu cầu: <strong id="stat-wait-count" class="text-slate-700">0</strong></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-orange-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-orange-700 bg-orange-100 px-2.5 py-1 rounded-full">Yêu cầu điều chỉnh</span>
+                <span class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-pen-to-square"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-800" id="stat-adjust-total">0 ₫</div>
+              <div class="text-xs text-slate-500 mt-1">Tổng số yêu cầu: <strong id="stat-adjust-count" class="text-slate-700">0</strong></div>
+            </div>
+            <div class="bg-white rounded-2xl border border-sky-200/80 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">Đang xử lý</span>
+                <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-arrows-spin"></i></span>
+              </div>
+              <div class="text-2xl font-extrabold text-slate-800" id="stat-process-total">0 ₫</div>
+              <div class="text-xs text-slate-500 mt-1">Tổng số yêu cầu: <strong id="stat-process-count" class="text-slate-700">0</strong></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <form id="form-search-payments" class="flex flex-col sm:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input id="payment-search-input" type="text" placeholder="Tìm kiếm theo Mã yêu cầu, Số tiền, Nội dung..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition" />
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition flex items-center gap-2">
+                  <i class="fa-solid fa-search"></i> Tìm kiếm
+                </button>
+                <button id="btn-clear-search" type="button" onclick="clearPaymentSearch()"
+                  class="hidden px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition">
+                  Xoá lọc
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+                    <th class="py-3.5 px-4">Mã yêu cầu</th>
+                    <th class="py-3.5 px-4">Ngày yêu cầu</th>
+                    <th class="py-3.5 px-4">Nội dung</th>
+                    <th class="py-3.5 px-4">Số tiền</th>
+                    <th class="py-3.5 px-4">Nhóm thông tin thanh toán</th>
+                    <th class="py-3.5 px-4">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-table-body" class="divide-y divide-slate-100 text-sm">
+                  <tr><td colspan="6" class="py-8 text-center text-slate-400">Đang tải dữ liệu...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="px-4 py-3.5 border-t border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+              <div id="pagination-info">Hiển thị trang 1 / 1 (0 yêu cầu)</div>
+              <div class="flex items-center gap-2">
+                <button id="btn-prev-page" onclick="changePaymentPage(-1)" disabled
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                  <i class="fa-solid fa-chevron-left mr-1"></i> Trang trước
+                </button>
+                <span id="pagination-current" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold">1</span>
+                <button id="btn-next-page" onclick="changePaymentPage(1)" disabled
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                  Trang sau <i class="fa-solid fa-chevron-right ml-1"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 3: HỢP ĐỒNG LAO ĐỘNG -->
+        <div id="page-contracts" class="hidden space-y-6">
+          <div>
+            <h3 class="text-xl font-extrabold text-slate-800">Hợp đồng lao động</h3>
+            <p class="text-sm text-slate-500">Theo dõi dòng thời gian hiệu lực, lịch gia hạn và hồ sơ hợp đồng cá nhân</p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-timeline"></i></span>
+                Dòng thời gian hợp đồng
+              </h4>
+              <span class="text-xs text-slate-400 hidden sm:inline"><i class="fa-solid fa-arrows-left-right mr-1"></i>Cuộn ngang để xem các mốc</span>
+            </div>
+            <div id="contracts-timeline" class="flex items-stretch overflow-x-auto pb-3 pt-1">
+              <div class="text-sm text-slate-400 py-8 text-center w-full">Đang tải dòng thời gian...</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h4 class="font-bold text-slate-800 text-sm">Danh sách hợp đồng lao động của tôi</h4>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+                    <th class="py-3.5 px-4">Mã số hợp đồng</th>
+                    <th class="py-3.5 px-4">Loại hợp đồng</th>
+                    <th class="py-3.5 px-4">Thời hạn từ</th>
+                    <th class="py-3.5 px-4">Thời hạn đến</th>
+                    <th class="py-3.5 px-4">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="contracts-table-body" class="divide-y divide-slate-100 text-sm">
+                  <tr><td colspan="5" class="py-8 text-center text-slate-400">Đang tải danh sách...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 4: NGHỈ PHÉP -->
+        <div id="page-leaves" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Nghỉ phép</h3>
+              <p class="text-sm text-slate-500">Theo dõi quỹ phép năm, lịch sử sử dụng theo tháng và danh sách đơn xin nghỉ</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="openLeaveWorkflowModal()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-sky-200 text-sky-700 text-sm font-bold shadow-sm hover:bg-sky-50 transition">
+                <i class="fa-solid fa-diagram-project"></i> Xem quy trình xử lý
+              </button>
+              <button onclick="openCreateLeaveModal()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-bold shadow-md shadow-sky-500/25 hover:from-sky-600 hover:to-blue-700 transition">
+                <i class="fa-solid fa-plus"></i> Tạo đơn nghỉ phép
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI BOXES -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-8 bg-white rounded-2xl border border-sky-200/80 p-5 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">
+                  Phép năm còn hiệu lực (<span id="leave-quota-year">--</span>)
+                </span>
+                <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></span>
+              </div>
+              <div class="text-3xl font-extrabold text-sky-700 mb-3" id="leave-quota-remaining">0 ngày</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 text-xs">
+                <div class="bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                  <div class="text-slate-500">Phép năm nay</div>
+                  <strong id="leave-quota-granted" class="text-sm text-slate-800 mt-0.5 block">0 ngày</strong>
+                </div>
+                <div class="bg-sky-50/70 px-3 py-2 rounded-xl border border-sky-100">
+                  <div class="text-sky-700">Tồn năm trước</div>
+                  <strong id="leave-quota-carryover" class="text-sm text-sky-800 mt-0.5 block">0 ngày</strong>
+                  <div id="leave-quota-carryover-exp" class="text-[10px] text-slate-500 mt-0.5"></div>
+                </div>
+                <div class="bg-emerald-50/60 px-3 py-2 rounded-xl border border-emerald-100">
+                  <div class="text-emerald-700">Số ngày đã nghỉ</div>
+                  <strong id="leave-quota-used" class="text-sm text-emerald-800 mt-0.5 block">0 ngày</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="md:col-span-4 bg-white rounded-2xl border border-amber-200/80 p-5 shadow-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">Đơn phép chờ duyệt</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-regular fa-hourglass-half"></i></span>
+              </div>
+              <div class="flex items-baseline gap-2 my-1">
+                <span class="text-3xl font-extrabold text-slate-800" id="leave-pending-count">0</span>
+                <span class="text-xs font-semibold text-slate-500">đơn</span>
+              </div>
+              <div class="pt-3 border-t border-amber-100 flex items-center justify-between text-xs">
+                <span class="text-amber-700 font-medium">Số ngày nghỉ chờ duyệt</span>
+                <strong id="leave-quota-pending-days" class="text-sm text-amber-800">0 ngày</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- CALENDAR 12 THÁNG -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-regular fa-calendar"></i></span>
+                Số ngày nghỉ theo tháng
+              </h4>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="changeLeaveCalendarYear(-1)" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-sky-50 text-slate-600 flex items-center justify-center transition">
+                  <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <span class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 text-xs font-extrabold">Năm <span id="leave-cal-year-label">----</span></span>
+                <button type="button" onclick="changeLeaveCalendarYear(1)" class="w-8 h-8 rounded-lg border border-slate-200 hover:bg-sky-50 text-slate-600 flex items-center justify-center transition">
+                  <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+              </div>
+            </div>
+            <div id="leave-calendar-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+          </div>
+
+          <!-- TÌM KIẾM & LỌC NĂM -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+            <form id="form-search-leaves" class="flex flex-col md:flex-row gap-2.5">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input id="leave-search-input" type="text" placeholder="Tìm theo Mã đơn nghỉ phép, Mã hoặc Tên danh mục phép..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="leave-filter-year" onchange="onLeaveFilterYearChange(this.value)"
+                  class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 outline-none focus:border-sky-500">
+                </select>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold transition flex items-center gap-2">
+                  <i class="fa-solid fa-search"></i> Tìm kiếm
+                </button>
+                <button id="btn-clear-leave-search" type="button" onclick="clearLeaveSearch()"
+                  class="hidden px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-sm font-semibold transition">
+                  Xoá lọc
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- BẢNG DANH SÁCH ĐƠN NGHỈ PHÉP -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+                    <th class="py-3.5 px-4">Mã đơn</th>
+                    <th class="py-3.5 px-4">Bắt đầu nghỉ</th>
+                    <th class="py-3.5 px-4">Kết thúc nghỉ</th>
+                    <th class="py-3.5 px-4">Số ngày</th>
+                    <th class="py-3.5 px-4">Danh mục phép</th>
+                    <th class="py-3.5 px-4">Nội dung nghỉ</th>
+                    <th class="py-3.5 px-4">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="leaves-table-body" class="divide-y divide-slate-100 text-sm">
+                  <tr><td colspan="7" class="py-8 text-center text-slate-400">Đang tải dữ liệu...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="px-4 py-3.5 border-t border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+              <div id="leave-pagination-info">Hiển thị trang 1 / 1 (0 đơn)</div>
+              <div class="flex items-center gap-2">
+                <button id="btn-leave-prev" onclick="changeLeavePage(-1)" disabled
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                  <i class="fa-solid fa-chevron-left mr-1"></i> Trang trước
+                </button>
+                <span id="leave-pagination-current" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold">1</span>
+                <button id="btn-leave-next" onclick="changeLeavePage(1)" disabled
+                  class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold hover:bg-sky-50 hover:text-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                  Trang sau <i class="fa-solid fa-chevron-right ml-1"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 5: ĐỔI MẬT KHẨU -->
+        <div id="page-change-password" class="hidden max-w-lg mx-auto">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-800">Đổi mật khẩu</h3>
+                <p class="text-xs text-slate-500">Sau khi đổi thành công, bạn sẽ đăng nhập lại.</p>
+              </div>
+            </div>
+            <form id="form-change-pwd" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Mật khẩu hiện tại</label>
+                <input id="cp-current" type="password" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Mật khẩu mới</label>
+                <input id="cp-new" type="password" required placeholder="Tối thiểu 8 ký tự, gồm chữ và số" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Nhập lại mật khẩu mới</label>
+                <input id="cp-confirm" type="password" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition">
+                Cập nhật mật khẩu
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- PAGE 6: THÔNG BÁO -->
+        <div id="page-notifications" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Thông báo</h3>
+              <p class="text-sm text-slate-500">Danh sách toàn bộ thông báo cá nhân trong 30 ngày gần nhất</p>
+            </div>
+            <button onclick="markAllNotificationsRead()" class="px-4 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">
+              <i class="fa-solid fa-check-double mr-1.5"></i>Đánh dấu đã đọc tất cả
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div id="notifications-page-list" class="divide-y divide-slate-100"></div>
+            <div class="px-4 py-3.5 border-t border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+              <div id="notif-pagination-info">Hiển thị trang 1 / 1 (0 thông báo)</div>
+              <div class="flex items-center gap-2">
+                <button id="btn-notif-prev" onclick="changeNotifPage(-1)" disabled class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold disabled:opacity-40"><i class="fa-solid fa-chevron-left mr-1"></i> Trang trước</button>
+                <span id="notif-pagination-current" class="px-3 py-1.5 rounded-lg bg-sky-600 text-white font-bold">1</span>
+                <button id="btn-notif-next" onclick="changeNotifPage(1)" disabled class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold disabled:opacity-40">Trang sau <i class="fa-solid fa-chevron-right ml-1"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- MODAL CHI TIẾT SỰ KIỆN / NGÀY NGHỈ TRÊN LỊCH DASHBOARD -->
+  <div id="dash-event-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+        <h3 id="dash-ev-title" class="font-extrabold text-slate-800 text-base">--</h3>
+        <button onclick="closeDashEventModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="dash-ev-body"></div>
+      <div class="flex justify-end pt-4 mt-4 border-t border-slate-100">
+        <button onclick="closeDashEventModal()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẮT ẢNH ĐẠI DIỆN -->
+  <div id="avatar-crop-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-sky-100">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+            <i class="fa-solid fa-crop-simple"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base">Cắt ảnh đại diện</h3>
+            <p class="text-xs text-slate-500">Kéo và phóng to/thu nhỏ để chọn vùng hiển thị đẹp nhất</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeAvatarCropModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="w-full h-72 sm:h-80 bg-slate-900/5 rounded-xl overflow-hidden flex items-center justify-center border border-slate-200">
+          <img id="avatar-crop-image" src="" alt="Crop Preview" class="max-w-full block" />
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          <button type="button" onclick="zoomAvatar(-0.1)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Thu nhỏ">
+            <i class="fa-solid fa-magnifying-glass-minus"></i>
+          </button>
+          <button type="button" onclick="zoomAvatar(0.1)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Phóng to">
+            <i class="fa-solid fa-magnifying-glass-plus"></i>
+          </button>
+          <button type="button" onclick="rotateAvatar(-90)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Xoay trái">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+          <button type="button" onclick="rotateAvatar(90)" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition" title="Xoay phải">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex justify-end gap-2">
+        <button type="button" onclick="closeAvatarCropModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-white transition">Huỷ</button>
+        <button type="button" onclick="saveCroppedAvatar()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-md shadow-sky-500/25 transition">
+          <i class="fa-solid fa-check mr-1.5"></i>Lưu ảnh đại diện
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHI TIẾT ĐƠN NGHỈ PHÉP -->
+  <div id="leave-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-lg">Chi tiết đơn xin nghỉ phép</h3>
+          <p id="lv-detail-code" class="text-xs font-semibold text-sky-600 mt-0.5">--</p>
+        </div>
+        <button onclick="closeLeaveDetailModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div class="flex items-start justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+          <div>
+            <div class="text-xs text-slate-500">Loại phép</div>
+            <div id="lv-detail-type" class="font-bold text-slate-800 mt-0.5">--</div>
+          </div>
+          <div id="lv-detail-status" class="shrink-0"></div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-gradient-to-r from-sky-50 via-blue-50/50 to-indigo-50/60 border border-sky-200/80">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-700 mb-3 flex items-center gap-1.5">
+            <i class="fa-regular fa-clock"></i> Thời gian nghỉ thực tế
+          </div>
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="bg-white rounded-xl p-3 border border-sky-100 shadow-sm w-full sm:flex-1 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Bắt đầu nghỉ</div>
+              <div id="lv-detail-start-date" class="text-base font-extrabold text-slate-800 mt-0.5">--</div>
+              <div id="lv-detail-start-session" class="mt-1.5"></div>
+            </div>
+
+            <div class="flex flex-col items-center shrink-0 px-2">
+              <span id="lv-detail-total-days" class="px-3 py-1 rounded-full bg-sky-600 text-white text-xs font-extrabold shadow-sm">0 ngày</span>
+              <i class="fa-solid fa-arrow-right-long text-sky-400 mt-1 hidden sm:block"></i>
+              <i class="fa-solid fa-arrow-down-long text-sky-400 mt-1 sm:hidden"></i>
+            </div>
+
+            <div class="bg-white rounded-xl p-3 border border-sky-100 shadow-sm w-full sm:flex-1 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Kết thúc nghỉ (hết ngày)</div>
+              <div id="lv-detail-end-date" class="text-base font-extrabold text-slate-800 mt-0.5">--</div>
+              <div id="lv-detail-end-session" class="mt-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Nhân viên xin nghỉ</div>
+            <div id="lv-detail-requester" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Người phê duyệt</div>
+            <div id="lv-detail-approver" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-100 sm:col-span-2">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Nhân viên nhận bàn giao</div>
+            <div id="lv-detail-handover" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase mb-1">Nội dung nghỉ</div>
+          <div id="lv-detail-content" class="text-slate-700 leading-relaxed whitespace-pre-line">--</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-slate-400 font-semibold uppercase">Thời gian tạo đơn</div>
+            <div id="lv-detail-created" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-slate-400 font-semibold uppercase">Thời gian phê duyệt</div>
+            <div id="lv-detail-approved-at" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase mb-1">Ghi chú</div>
+          <div id="lv-detail-note" class="text-slate-600 text-xs leading-relaxed whitespace-pre-line">--</div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase mb-2">File đính kèm</div>
+          <div id="lv-detail-file" class="text-xs"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-5 mt-5 border-t border-slate-100">
+        <button id="btn-cancel-leave" type="button" onclick="openLeaveCancelConfirmModal()"
+          class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-bold transition">
+          <i class="fa-solid fa-ban mr-1.5"></i>Huỷ đơn
+        </button>
+        <button onclick="closeLeaveDetailModal()" class="ml-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN HUỶ ĐƠN NGHỈ PHÉP -->
+  <div id="leave-cancel-confirm-modal" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-rose-100">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h4 class="font-extrabold text-slate-800 text-base">Xác nhận huỷ đơn nghỉ phép</h4>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+            Bạn có chắc chắn muốn huỷ đơn <strong id="leave-cancel-confirm-code" class="text-rose-600"></strong> không?
+            Trạng thái sẽ chuyển sang <strong>Đã huỷ</strong>, số ngày phép chờ duyệt sẽ được hoàn lại và file minh chứng (nếu có) sẽ bị xoá.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button type="button" onclick="closeLeaveCancelConfirmModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Quay lại</button>
+        <button type="button" onclick="confirmCancelLeave()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-md shadow-rose-500/25 transition">Xác nhận huỷ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TẠO ĐƠN NGHỈ PHÉP -->
+  <div id="leave-form-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-calendar-plus"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-lg">Tạo đơn xin nghỉ phép</h3>
+            <p class="text-xs text-slate-500">Đơn sau khi tạo sẽ ở trạng thái Chờ duyệt và không thể chỉnh sửa</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCreateLeaveModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="form-create-leave" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Mã đơn tự động</label>
+            <input id="lv-form-code" type="text" readonly class="w-full px-2.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-bold text-sky-700 cursor-not-allowed outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Người xin nghỉ</label>
+            <input id="lv-form-requester" type="text" readonly class="w-full px-2.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-not-allowed outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Người phê duyệt</label>
+            <input id="lv-form-approver" type="text" readonly class="w-full px-2.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-not-allowed outline-none" />
+          </div>
+        </div>
+
+        <div class="relative" id="lv-type-autocomplete-wrap">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Loại phép <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <i class="fa-solid fa-list-check absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="lv-form-type-input" type="text" autocomplete="off" required placeholder="Gõ để tìm hoặc chọn loại phép..."
+              class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100" />
+            <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+          </div>
+          <ul id="lv-type-suggestions" class="hidden absolute left-0 right-0 mt-1 max-h-56 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl z-30 divide-y divide-slate-100"></ul>
+        </div>
+
+        <div id="lv-type-info-card" class="hidden p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-2 text-xs">
+          <div class="text-slate-700 leading-relaxed"><strong class="text-sky-800">Mô tả:</strong> <span id="lv-type-desc">--</span></div>
+          <div class="flex flex-wrap items-center gap-3 pt-1.5 border-t border-sky-200/60">
+            <div><span class="text-slate-500">Tối đa:</span> <strong id="lv-type-max-days" class="text-slate-800">--</strong></div>
+            <div id="lv-type-paid"></div>
+            <div id="lv-type-deduct"></div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Chọn thời gian nghỉ <span class="text-rose-500">*</span></div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="changeLeavePickerMonth(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-sky-50 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
+              <span id="lv-picker-month-label" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 min-w-[105px] text-center">--</span>
+              <button type="button" onclick="changeLeavePickerMonth(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-sky-50 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-chevron-right text-[10px]"></i></button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400">
+            <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="text-rose-400">T7</div><div class="text-rose-400">CN</div>
+          </div>
+          <div id="lv-picker-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-sky-600"></span>Đang chọn</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-200"></span>T7 / CN</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-200 border border-rose-400"></span>Nghỉ lễ</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>Sự kiện công ty</span>
+          </div>
+          <div id="lv-picker-events" class="hidden flex flex-wrap gap-1.5 pt-1"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200/80">
+            <div class="bg-white p-3 rounded-xl border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-400 uppercase">Từ ngày: <span id="lv-selected-start-label" class="text-sky-700">--</span></div>
+              <select id="lv-start-session" onchange="onLeaveSessionChange()" class="mt-1.5 w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-sky-500">
+                <option value="Nguyên ngày">Nguyên ngày</option>
+                <option value="Buổi sáng">Buổi sáng</option>
+                <option value="Buổi chiều">Buổi chiều</option>
+              </select>
+            </div>
+            <div id="lv-end-session-wrap" class="bg-white p-3 rounded-xl border border-slate-200/80">
+              <div class="text-[11px] font-bold text-slate-400 uppercase">Đến hết ngày: <span id="lv-selected-end-label" class="text-sky-700">--</span></div>
+              <select id="lv-end-session" onchange="onLeaveSessionChange()" class="mt-1.5 w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-sky-500">
+                <option value="Nguyên ngày">Nguyên ngày</option>
+                <option value="Buổi sáng">Buổi sáng</option>
+                <option value="Buổi chiều">Buổi chiều</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-sky-600 text-white px-4 py-2.5 rounded-xl text-sm">
+            <span class="font-semibold">Tổng số ngày nghỉ thực tế (trừ T7, CN, Lễ):</span>
+            <strong id="lv-calc-total-days" class="text-base font-extrabold">0 ngày</strong>
+          </div>
+
+          <div id="lv-annual-summary-box" class="hidden grid grid-cols-2 gap-3 bg-white p-3 rounded-xl border border-emerald-200 text-xs">
+            <div>
+              <div class="text-slate-500">Phép năm khả dụng hiện tại</div>
+              <div id="lv-annual-available" class="text-base font-extrabold text-sky-700 mt-0.5">0 ngày</div>
+            </div>
+            <div class="text-right">
+              <div class="text-slate-500">Phép năm còn lại sau khi nghỉ</div>
+              <div id="lv-annual-remaining" class="text-base font-extrabold text-emerald-700 mt-0.5">0 ngày</div>
+            </div>
+          </div>
+
+          <div id="lv-validation-alert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+            <span id="lv-validation-msg"></span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nội dung xin nghỉ <span class="text-rose-500">*</span></label>
+          <textarea id="lv-form-content" rows="2" required placeholder="Nhập lý do / nội dung xin nghỉ phép..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nhân viên nhận bàn giao (Không bắt buộc)</label>
+          <select id="lv-form-handover" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-sky-500"></select>
+        </div>
+
+        <div id="lv-attachment-box" class="hidden p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-amber-800"><i class="fa-solid fa-paperclip mr-1.5"></i>File đính kèm minh chứng <span class="text-rose-500">*</span></label>
+            <span id="lv-file-name-label" class="text-[11px] font-semibold text-sky-700 truncate max-w-[200px]"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="lv-form-file" type="file" onchange="onLeaveFileChange()"
+              class="flex-1 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-amber-100 file:text-amber-800 file:font-semibold hover:file:bg-amber-200" />
+            <button id="btn-clear-lv-file" type="button" onclick="clearLeaveFileInput()"
+              class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold shrink-0 transition" title="Xoá file vừa chọn">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeCreateLeaveModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Huỷ</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-md shadow-sky-500/25 transition">
+            <i class="fa-regular fa-paper-plane mr-1.5"></i>Gửi đơn nghỉ phép
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL XEM QUY TRÌNH XỬ LÝ NGHỈ PHÉP -->
+  <div id="leave-workflow-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto border border-sky-100">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-diagram-project"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base sm:text-lg">Quy trình xử lý Đơn xin nghỉ phép</h3>
+            <p class="text-xs text-slate-500">Luồng phê duyệt trực tuyến từ khi tạo đơn đến khi có kết quả</p>
+          </div>
+        </div>
+        <button onclick="closeLeaveWorkflowModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="bg-gradient-to-br from-slate-50 to-sky-50/40 rounded-2xl border border-slate-200/80 p-4 overflow-x-auto">
+          <svg viewBox="0 0 820 310" class="w-full min-w-[680px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="lv-arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" /></marker>
+              <marker id="lv-arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" /></marker>
+              <marker id="lv-arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" /></marker>
+              <marker id="lv-arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" /></marker>
+            </defs>
+
+            <path d="M 190 130 L 282 130" fill="none" stroke="#0284c7" stroke-width="2.5" class="flow-path" marker-end="url(#lv-arrow-sky)" />
+            <path d="M 466 130 C 510 130, 515 62, 574 62" fill="none" stroke="#059669" stroke-width="2.5" class="flow-path" marker-end="url(#lv-arrow-emerald)" />
+            <rect x="478" y="66" width="84" height="20" rx="10" fill="#d1fae5" />
+            <text x="520" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">1 - 2 ngày</text>
+            <path d="M 466 140 C 515 140, 515 156, 574 156" fill="none" stroke="#e11d48" stroke-width="2.3" class="flow-path-slow" marker-end="url(#lv-arrow-rose)" />
+            <path d="M 430 164 C 430 250, 505 250, 574 250" fill="none" stroke="#64748b" stroke-width="2.3" class="flow-path-slow" marker-end="url(#lv-arrow-slate)" />
+
+            <g>
+              <rect x="20" y="96" width="170" height="68" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+              <text x="105" y="125" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0369a1">Tạo mới đơn</text>
+              <text x="105" y="145" text-anchor="middle" font-size="10.5" fill="#64748b">Nhân viên gửi đơn</text>
+            </g>
+            <g>
+              <rect x="286" y="96" width="180" height="68" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
+              <text x="376" y="125" text-anchor="middle" font-size="13.5" font-weight="800" fill="#b45309">Chờ duyệt</text>
+              <text x="376" y="145" text-anchor="middle" font-size="10.5" fill="#92400e">Chờ cấp quản lý duyệt</text>
+            </g>
+            <g>
+              <rect x="578" y="28" width="214" height="68" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2" />
+              <text x="685" y="57" text-anchor="middle" font-size="13.5" font-weight="800" fill="#047857">Đã duyệt</text>
+              <text x="685" y="77" text-anchor="middle" font-size="10.5" fill="#059669">Thời gian duyệt từ 1 - 2 ngày</text>
+            </g>
+            <g>
+              <rect x="578" y="122" width="214" height="68" rx="14" fill="#fff1f2" stroke="#f43f5e" stroke-width="2" />
+              <text x="685" y="151" text-anchor="middle" font-size="13.5" font-weight="800" fill="#be123c">Từ chối</text>
+              <text x="685" y="171" text-anchor="middle" font-size="10.5" fill="#e11d48">Đơn nghỉ phép không được duyệt</text>
+            </g>
+            <g>
+              <rect x="578" y="216" width="214" height="68" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+              <text x="685" y="245" text-anchor="middle" font-size="13.5" font-weight="800" fill="#475569">Đã huỷ</text>
+              <text x="685" y="265" text-anchor="middle" font-size="10.5" fill="#64748b">Huỷ bỏ trước khi duyệt</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 flex items-start gap-3">
+          <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div class="text-xs sm:text-sm text-sky-900 leading-relaxed">
+            <strong class="block text-sky-800 mb-0.5">Gợi ý để duyệt nhanh hơn:</strong>
+            Khi gửi đơn nghỉ phép bạn nên thông tin trước với cấp quản lý của mình về việc nghỉ phép để tiến trình duyệt diễn ra nhanh chóng hơn, giúp bạn sắp xếp công việc cá nhân tốt hơn.
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/60 flex justify-end">
+        <button onclick="closeLeaveWorkflowModal()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHI TIẾT HỢP ĐỒNG LAO ĐỘNG -->
+  <div id="contract-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-lg">Chi tiết hợp đồng lao động</h3>
+          <p id="ct-detail-code" class="text-xs font-semibold text-sky-600 mt-0.5">--</p>
+        </div>
+        <button onclick="closeContractDetailModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-4 text-sm">
+        <div class="flex items-start justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+          <div>
+            <div class="text-xs text-slate-500">Loại hợp đồng</div>
+            <div id="ct-detail-type" class="font-bold text-slate-800 mt-0.5">--</div>
+          </div>
+          <div id="ct-detail-status" class="shrink-0"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Thời hạn từ</div>
+            <div id="ct-detail-from" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Thời hạn đến</div>
+            <div id="ct-detail-to" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Ngày ký</div>
+            <div id="ct-detail-sign-date" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Ngày dự kiến ký gia hạn</div>
+            <div id="ct-detail-renewal" class="font-semibold text-amber-700 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase mb-1">Ghi chú</div>
+          <div id="ct-detail-note" class="text-slate-600 text-xs leading-relaxed whitespace-pre-line">--</div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase mb-2">File scan hợp đồng</div>
+          <div id="ct-detail-scan" class="text-xs"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-5 mt-5 border-t border-slate-100">
+        <button onclick="closeContractDetailModal()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHI TIẾT YÊU CẦU THANH TOÁN -->
+  <div id="payment-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-lg">Chi tiết yêu cầu thanh toán</h3>
+          <p id="detail-code" class="text-xs font-semibold text-sky-600 mt-0.5">--</p>
+        </div>
+        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-4 text-sm">
+        <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+          <div>
+            <div class="text-xs text-slate-500">Số tiền yêu cầu</div>
+            <div id="detail-amount" class="text-xl font-extrabold text-sky-700">0 ₫</div>
+          </div>
+          <div id="detail-status-badge"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Ngày yêu cầu</div>
+            <div id="detail-date" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-100">
+            <div class="text-xs text-slate-400 font-semibold uppercase">Người yêu cầu</div>
+            <div id="detail-user" class="font-semibold text-slate-700 mt-0.5">--</div>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase mb-1">Nội dung yêu cầu</div>
+          <div id="detail-content" class="text-slate-700 leading-relaxed whitespace-pre-line">--</div>
+        </div>
+        <div class="p-3.5 rounded-xl border border-slate-100 bg-sky-50/40">
+          <div class="text-xs text-sky-700 font-bold uppercase mb-2">Nhóm thông tin thanh toán</div>
+          <div class="space-y-1 text-slate-700">
+            <div><span class="text-slate-500">Ngân hàng:</span> <strong id="detail-bank">--</strong></div>
+            <div><span class="text-slate-500">Số tài khoản:</span> <strong id="detail-acc-num">--</strong></div>
+            <div><span class="text-slate-500">Chủ tài khoản:</span> <strong id="detail-acc-name">--</strong></div>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div class="text-xs text-slate-400 font-semibold uppercase mb-2">File đính kèm</div>
+          <div id="detail-files" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-5 mt-5 border-t border-slate-100">
+        <button id="btn-cancel-payment" type="button" onclick="openCancelConfirmModal()"
+          class="hidden px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-sm font-bold transition">
+          <i class="fa-solid fa-ban mr-1.5"></i>Huỷ yêu cầu
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Đóng</button>
+          <button id="btn-edit-payment" onclick="openEditFromDetail()" class="hidden px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold">
+            <i class="fa-solid fa-pen-to-square mr-1.5"></i>Chỉnh sửa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN HUỶ YÊU CẦU -->
+  <div id="cancel-confirm-modal" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-rose-100">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 text-lg">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h4 class="font-extrabold text-slate-800 text-base">Xác nhận huỷ yêu cầu</h4>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+            Bạn có chắc chắn muốn huỷ yêu cầu <strong id="cancel-confirm-code" class="text-rose-600"></strong> không?
+            Trạng thái sẽ chuyển sang <strong>Đã huỷ</strong> và toàn bộ file đính kèm sẽ bị xoá vĩnh viễn.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button type="button" onclick="closeCancelConfirmModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Quay lại</button>
+        <button type="button" onclick="confirmCancelPayment()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-md shadow-rose-500/25 transition">Xác nhận huỷ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW FILE ĐÍNH KÈM -->
+  <div id="file-preview-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <i class="fa-solid fa-eye text-sky-600"></i>
+          <h4 id="preview-file-title" class="font-bold text-slate-800 text-sm truncate">Xem trước tài liệu</h4>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="preview-open-tab" href="#" target="_blank" rel="noopener"
+            class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition">
+            <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i> Mở tab mới
+          </a>
+          <button onclick="closeFilePreview()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 relative">
+        <iframe id="preview-iframe" src="" class="w-full h-full border-0" allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TẠO MỚI / CHỈNH SỬA YÊU CẦU -->
+  <div id="payment-form-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <h3 id="payment-modal-title" class="font-extrabold text-slate-800 text-lg">Tạo yêu cầu thanh toán</h3>
+        <button onclick="closePaymentFormModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="form-payment" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ngày yêu cầu <span class="text-rose-500">*</span></label>
+            <input id="pay-date" type="text" readonly required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 font-semibold text-sm cursor-not-allowed outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Số tiền (VNĐ) <span class="text-rose-500">*</span></label>
+            <input id="pay-amount" type="text" inputmode="numeric" required placeholder="VD: 1.500.000" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-800 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nội dung <span class="text-rose-500">*</span></label>
+          <textarea id="pay-content" rows="2" required placeholder="Nhập nội dung thanh toán chi phí..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100"></textarea>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Nhóm thông tin thanh toán <span class="text-rose-500">*</span></div>
+          <div class="relative" id="bank-autocomplete-wrapper">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Ngân hàng <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <i class="fa-solid fa-building-columns absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input id="pay-bank" type="text" autocomplete="off" required placeholder="Nhập để tìm tên ngân hàng (VD: Vietcombank, MB, ACB...)"
+                class="w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100" />
+              <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
+            </div>
+            <ul id="bank-suggestions" class="hidden absolute left-0 right-0 mt-1 max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl z-30 divide-y divide-slate-100 text-sm"></ul>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Số tài khoản <span class="text-rose-500">*</span></label>
+              <input id="pay-acc-num" type="text" required placeholder="Nhập số tài khoản" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Chủ tài khoản <span class="text-rose-500">*</span></label>
+              <input id="pay-acc-name" type="text" required placeholder="Nhập tên chủ tài khoản" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-sky-500" />
+            </div>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-600">File đính kèm (Không bắt buộc)</div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between"><label class="text-xs font-medium text-slate-600">File đính kèm 1</label><span id="exist-file-1" class="text-xs"></span></div>
+            <div class="flex items-center gap-2">
+              <input id="pay-file-1" type="file" onchange="onFileInputChange(1)" class="flex-1 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-100 file:text-sky-700 file:font-semibold hover:file:bg-sky-200" />
+              <button id="btn-clear-file-1" type="button" onclick="clearSelectedFile(1)" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold shrink-0 transition"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between"><label class="text-xs font-medium text-slate-600">File đính kèm 2</label><span id="exist-file-2" class="text-xs"></span></div>
+            <div class="flex items-center gap-2">
+              <input id="pay-file-2" type="file" onchange="onFileInputChange(2)" class="flex-1 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-100 file:text-sky-700 file:font-semibold hover:file:bg-sky-200" />
+              <button id="btn-clear-file-2" type="button" onclick="clearSelectedFile(2)" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold shrink-0 transition"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between"><label class="text-xs font-medium text-slate-600">File đính kèm 3</label><span id="exist-file-3" class="text-xs"></span></div>
+            <div class="flex items-center gap-2">
+              <input id="pay-file-3" type="file" onchange="onFileInputChange(3)" class="flex-1 text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-100 file:text-sky-700 file:font-semibold hover:file:bg-sky-200" />
+              <button id="btn-clear-file-3" type="button" onclick="clearSelectedFile(3)" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold shrink-0 transition"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePaymentFormModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Huỷ</button>
+          <button id="btn-submit-payment" type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-md shadow-sky-500/25">Tạo yêu cầu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL XEM QUY TRÌNH XỬ LÝ THANH TOÁN -->
+  <div id="workflow-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto border border-sky-100">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-diagram-project"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base sm:text-lg">Quy trình xử lý Yêu cầu thanh toán</h3>
+            <p class="text-xs text-slate-500">Sơ đồ luồng trạng thái từ lúc khởi tạo đến khi hoàn tất giải ngân</p>
+          </div>
+        </div>
+        <button onclick="closeWorkflowModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-6">
+        <div class="bg-gradient-to-br from-slate-50 to-sky-50/40 rounded-2xl border border-slate-200/80 p-4 overflow-x-auto">
+          <svg viewBox="0 0 920 430" class="w-full min-w-[780px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" /></marker>
+              <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" /></marker>
+              <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" /></marker>
+              <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" /></marker>
+              <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" /></marker>
+            </defs>
+            <path d="M 170 190 L 232 190" fill="none" stroke="#0284c7" stroke-width="2.5" class="flow-path" marker-end="url(#arrow-sky)" />
+            <path d="M 380 175 C 420 175, 420 64, 466 64" fill="none" stroke="#ea580c" stroke-width="2.5" class="flow-path" marker-end="url(#arrow-orange)" />
+            <rect x="378" y="96" width="84" height="20" rx="10" fill="#ffedd5" /><text x="420" y="110" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c2410c">Có sai sót</text>
+            <path d="M 380 190 L 466 190" fill="none" stroke="#0284c7" stroke-width="2.5" class="flow-path" marker-end="url(#arrow-sky)" />
+            <rect x="394" y="168" width="58" height="18" rx="9" fill="#e0f2fe" /><text x="423" y="180" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">Hợp lệ</text>
+            <path d="M 560 98 L 560 152" fill="none" stroke="#0284c7" stroke-width="2.5" class="flow-path" marker-end="url(#arrow-sky)" />
+            <rect x="570" y="115" width="88" height="20" rx="10" fill="#e0f2fe" /><text x="614" y="129" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0369a1">Đã điều chỉnh</text>
+            <path d="M 650 190 L 722 190" fill="none" stroke="#059669" stroke-width="2.5" class="flow-path" marker-end="url(#arrow-emerald)" />
+            <rect x="655" y="168" width="62" height="18" rx="9" fill="#d1fae5" /><text x="686" y="180" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Giải ngân</text>
+            <path d="M 340 222 C 340 302, 415 302, 466 302" fill="none" stroke="#64748b" stroke-width="2.2" class="flow-path-slow" marker-end="url(#arrow-slate)" />
+            <path d="M 305 222 C 305 380, 405 380, 466 380" fill="none" stroke="#e11d48" stroke-width="2.2" class="flow-path-slow" marker-end="url(#arrow-rose)" />
+            <g><rect x="20" y="158" width="150" height="64" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="2" /><text x="95" y="185" text-anchor="middle" font-size="13" font-weight="800" fill="#0369a1">Tạo mới yêu cầu</text><text x="95" y="204" text-anchor="middle" font-size="10.5" fill="#64748b">Nhân viên khởi tạo</text></g>
+            <g><rect x="236" y="158" width="144" height="64" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" /><text x="308" y="185" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">Chờ xem xét</text><text x="308" y="204" text-anchor="middle" font-size="10.5" fill="#92400e">Kiểm tra ban đầu</text></g>
+            <g><rect x="470" y="30" width="180" height="68" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="2" /><text x="560" y="59" text-anchor="middle" font-size="13" font-weight="800" fill="#c2410c">Yêu cầu điều chỉnh</text><text x="560" y="78" text-anchor="middle" font-size="10.5" fill="#9a3412">Cập nhật lại thông tin</text></g>
+            <g><rect x="470" y="156" width="180" height="68" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2" /><text x="560" y="185" text-anchor="middle" font-size="13" font-weight="800" fill="#0369a1">Đang xử lý</text><text x="560" y="204" text-anchor="middle" font-size="10.5" fill="#0284c7">Kế toán đã tiếp nhận</text></g>
+            <g><rect x="726" y="156" width="174" height="68" rx="14" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2" /><text x="813" y="185" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">Đã thanh toán</text><text x="813" y="204" text-anchor="middle" font-size="10.5" fill="#059669">Đã chuyển tiền giải ngân</text></g>
+            <g><rect x="470" y="272" width="180" height="60" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" /><text x="560" y="298" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">Đã huỷ</text><text x="560" y="316" text-anchor="middle" font-size="10.5" fill="#64748b">Huỷ trước khi xử lý</text></g>
+            <g><rect x="470" y="350" width="180" height="60" rx="14" fill="#fff1f2" stroke="#f43f5e" stroke-width="2" /><text x="560" y="376" text-anchor="middle" font-size="13" font-weight="800" fill="#be123c">Không hợp lệ</text><text x="560" y="394" text-anchor="middle" font-size="10.5" fill="#e11d48">Từ chối thanh toán</text></g>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/70">
+            <div class="font-bold text-amber-800 mb-1"><i class="fa-regular fa-hourglass-half mr-1.5"></i>Chờ xem xét</div>
+            <p class="text-slate-600 leading-relaxed">Yêu cầu mới tạo, đang chờ kiểm tra tính hợp lệ. Người tạo có thể chỉnh sửa hoặc huỷ.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200/70">
+            <div class="font-bold text-orange-800 mb-1"><i class="fa-solid fa-pen-to-square mr-1.5"></i>Yêu cầu điều chỉnh</div>
+            <p class="text-slate-600 leading-relaxed">Yêu cầu có sai sót cần bổ sung/sửa lại. Sau khi gửi thông tin đã điều chỉnh sẽ chuyển sang <strong>Đang xử lý</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/70">
+            <div class="font-bold text-sky-800 mb-1"><i class="fa-solid fa-arrows-spin mr-1.5"></i>Đang xử lý</div>
+            <p class="text-slate-600 leading-relaxed">Bộ phận Kế toán đã tiếp nhận và đang tiến hành xử lý hồ sơ thanh toán.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+            <div class="font-bold text-emerald-800 mb-1"><i class="fa-solid fa-circle-check mr-1.5"></i>Đã thanh toán</div>
+            <p class="text-slate-600 leading-relaxed">Bộ phận Kế toán đã thực hiện chuyển tiền giải ngân thành công.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-100/80 border border-slate-200">
+            <div class="font-bold text-slate-700 mb-1"><i class="fa-solid fa-ban mr-1.5"></i>Đã huỷ</div>
+            <p class="text-slate-600 leading-relaxed">Yêu cầu được huỷ trước khi xử lý hoặc không còn nhu cầu thanh toán giải ngân.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/70">
+            <div class="font-bold text-rose-800 mb-1"><i class="fa-solid fa-circle-xmark mr-1.5"></i>Không hợp lệ</div>
+            <p class="text-slate-600 leading-relaxed">Yêu cầu thanh toán không hợp lệ và bị từ chối xử lý.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/60 flex justify-end">
+        <button onclick="closeWorkflowModal()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULAR SCRIPTS -->
+  <script src="./js/config.js"></script>
+  <script src="./js/utils.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/dashboard.js?v=4"></script>
+  <script src="./js/payments.js"></script>
+  <script src="./js/contracts.js"></script>
+  <script src="./js/leaves.js?v=4"></script>
+  <script src="./js/notifications.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

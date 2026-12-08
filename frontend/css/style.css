@@ -1,0 +1,126 @@
+body {
+  font-family: 'Inter', sans-serif;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-22px) rotate(6deg); }
+}
+
+@keyframes floatReverse {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(18px) rotate(-8deg); }
+}
+
+.float-block-1 { animation: floatSlow 7s ease-in-out infinite; }
+.float-block-2 { animation: floatReverse 9s ease-in-out infinite; }
+.float-block-3 { animation: floatSlow 11s ease-in-out infinite; }
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 20px 50px rgba(2, 132, 199, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+@keyframes progressRun {
+  0% { width: 8%; }
+  45% { width: 65%; }
+  85% { width: 92%; }
+  100% { width: 96%; }
+}
+
+.loading-bar-active {
+  animation: progressRun 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Hiệu ứng đường kết nối chạy trong sơ đồ quy trình */
+@keyframes flowDash {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+.flow-path {
+  stroke-dasharray: 8 6;
+  animation: flowDash 1s linear infinite;
+}
+
+.flow-path-slow {
+  stroke-dasharray: 7 7;
+  animation: flowDash 1.4s linear infinite;
+}
+
+/* ==================== SPLASH SCREEN CHÀO MỪNG MSEC ONE ==================== */
+@keyframes splashLogoIn {
+  0% { opacity: 0; transform: scale(0.82) translateY(16px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes splashBarFill {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+
+@keyframes authReveal {
+  0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.splash-logo-animate {
+  animation: splashLogoIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.splash-bar-animate {
+  animation: splashBarFill 1.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.splash-fade-out {
+  opacity: 0 !important;
+  transform: scale(1.04);
+  pointer-events: none;
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.auth-reveal-animate {
+  animation: authReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* ==================== HIỆU ỨNG POPUP MƯỢT MÀ ==================== */
+@keyframes modalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+[id$="-modal"]:not(.hidden) {
+  animation: modalBackdropIn 0.22s ease-out forwards;
+}
+
+[id$="-modal"]:not(.hidden) > div {
+  animation: modalPanelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==================== THANH TIẾN ĐỘ CHẠY KHI LOAD DATA ==================== */
+@keyframes indeterminateBar {
+  0% { transform: translateX(-100%); width: 45%; }
+  50% { transform: translateX(60%); width: 60%; }
+  100% { transform: translateX(220%); width: 45%; }
+}
+
+.inline-progress-bar {
+  animation: indeterminateBar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

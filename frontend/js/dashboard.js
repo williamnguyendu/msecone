@@ -1,0 +1,398 @@
+const loadedPages = {
+  dashboard: false,
+  payments: false,
+  contracts: false,
+  leaves: false
+};
+
+const dashCalState = {
+  year: new Date().getFullYear(),
+  month: new Date().getMonth(),
+  events: [],
+  approvedLeaves: []
+};
+
+function enterApp() {
+  loadedPages.dashboard = false;
+  loadedPages.payments = false;
+  loadedPages.contracts = false;
+  loadedPages.leaves = false;
+
+  document.getElementById('auth-section').classList.add('hidden');
+  document.getElementById('app-section').classList.remove('hidden');
+
+  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.HoTenNhanVien)}&background=0284c7&color=fff&size=128`;
+  const avatarEl = document.getElementById('user-avatar');
+  avatarEl.src = currentUser.HinhAnhDaiDien || fallbackAvatar;
+  avatarEl.onerror = () => { avatarEl.src = fallbackAvatar; };
+
+  document.getElementById('header-user-name').textContent = currentUser.HoTenNhanVien;
+  document.getElementById('user-fullname').textContent = currentUser.HoTenNhanVien;
+  document.getElementById('user-status').textContent = currentUser.TrangThaiHoatDong;
+  document.getElementById('user-email').textContent = currentUser.Email;
+  document.getElementById('user-gender').textContent = currentUser.GioiTinh || '--';
+  document.getElementById('user-dob').textContent = currentUser.NgaySinh || '--';
+
+  loadHeaderNotifications();
+
+  const params = new URLSearchParams(window.location.search);
+  const targetPage = params.get('page');
+  const targetCode = params.get('code');
+
+  if (targetPage === 'payments') {
+    navigateTo('payments');
+    if (targetCode) openPaymentDetailByCode(targetCode);
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (targetPage === 'contracts') {
+    navigateTo('contracts');
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (targetPage === 'leaves') {
+    navigateTo('leaves');
+    if (targetCode) openLeaveDetailByCode(targetCode);
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (targetPage === 'notifications') {
+    navigateTo('notifications');
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } else {
+    navigateTo('dashboard');
+  }
+}
+
+function toggleSidebar(open) {
+  document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+  document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+}
+
+function navigateTo(page, forceReload = false) {
+  toggleSidebar(false);
+  const titles = {
+    'dashboard': 'Bảng điều khiển',
+    'payments': 'Thanh toán chi phí',
+    'contracts': 'Hợp đồng lao động',
+    'leaves': 'Nghỉ phép',
+    'notifications': 'Thông báo',
+    'change-password': 'Đổi mật khẩu'
+  };
+  document.getElementById('page-title').textContent = titles[page] || 'Bảng điều khiển';
+
+  ['dashboard', 'payments', 'contracts', 'leaves', 'notifications', 'change-password'].forEach(p => {
+    const el = document.getElementById(`page-${p}`);
+    if (el) el.classList.toggle('hidden', p !== page);
+  });
+
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    const active = btn.dataset.nav === page;
+    btn.classList.toggle('bg-sky-50', active);
+    btn.classList.toggle('text-sky-700', active);
+  });
+
+  if (page === 'dashboard' && (!loadedPages.dashboard || forceReload)) {
+    loadDashboardData();
+  }
+  if (page === 'payments' && (!loadedPages.payments || forceReload)) {
+    loadBankList();
+    loadPaymentsPage(1);
+  }
+  if (page === 'contracts' && (!loadedPages.contracts || forceReload)) {
+    loadContractsPage();
+  }
+  if (page === 'leaves' && (!loadedPages.leaves || forceReload)) {
+    loadLeavesPage(1);
+  }
+  if (page === 'notifications') {
+    loadNotificationsPage(1);
+  }
+}
+
+async function loadDashboardData() {
+  const payList = document.getElementById('dashboard-payments-list');
+  const leaveList = document.getElementById('dashboard-leaves-list');
+  const calGrid = document.getElementById('dashboard-calendar-grid');
+
+  payList.innerHTML = renderProgressLoader('Đang tải yêu cầu thanh toán...');
+  leaveList.innerHTML = renderProgressLoader('Đang tải đơn nghỉ phép...');
+  calGrid.innerHTML = `<div class="col-span-7">${renderProgressLoader('Đang tải lịch sự kiện...')}</div>`;
+
+  try {
+    const res = await callAPI('getDashboardData', { maNhanVien: currentUser.MaNhanVien });
+    if (!res.success) return;
+
+    loadedPages.dashboard = true;
+
+    // 1. Yêu cầu thanh toán của tôi
+    if (!res.pendingPayments.length) {
+      payList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Bạn chưa có yêu cầu thanh toán nào đang chờ xử lý.</p>`;
+    } else {
+      payList.innerHTML = res.pendingPayments.slice(0, 6).map(item => `
+        <div onclick="navigateTo('payments')" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-sky-50/60 px-2 -mx-2 rounded-xl transition">
+          <div>
+            <div class="font-bold text-slate-800 text-sm">${formatCurrency(item.SoTienYeuCau)}</div>
+            <div class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${item.NgayYeuCau}</div>
+          </div>
+          ${getStatusBadge(item.TrangThaiYeuCau)}
+        </div>
+      `).join('');
+    }
+
+    // 2. Danh sách đơn nghỉ phép (Chờ duyệt)
+    const pendingLeaves = res.pendingLeaves || [];
+    if (!pendingLeaves.length) {
+      leaveList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Không có đơn nghỉ phép nào đang chờ duyệt.</p>`;
+    } else {
+      leaveList.innerHTML = pendingLeaves.map(lv => `
+        <div onclick="openLeaveDetailByCode('${lv.MaDonXinNghiPhep}')"
+          class="py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-sky-50/60 px-2 -mx-2 rounded-xl transition">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800 text-sm truncate">${lv.TenLoaiPhep}</div>
+            <div class="text-xs text-slate-500 mt-0.5">
+              <i class="fa-regular fa-calendar-days mr-1 text-sky-500"></i>${lv.NgayBatDauNghi} - ${lv.NgayKetThucNghi}
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 shrink-0">Chờ duyệt</span>
+        </div>
+      `).join('');
+    }
+
+    // 3. Calendar Lịch sự kiện
+    dashCalState.events = res.calendarEvents || [];
+    dashCalState.approvedLeaves = res.approvedLeaves || [];
+    const now = new Date();
+    dashCalState.year = now.getFullYear();
+    dashCalState.month = now.getMonth();
+    renderDashboardCalendar();
+  } catch {
+    payList.innerHTML = '<p class="text-sm text-rose-500 py-6 text-center">Không thể tải dữ liệu.</p>';
+    leaveList.innerHTML = '<p class="text-sm text-rose-500 py-6 text-center">Không thể tải dữ liệu.</p>';
+    calGrid.innerHTML = '<div class="col-span-7 text-sm text-rose-500 py-6 text-center">Không thể tải lịch sự kiện.</div>';
+    showToast('Không thể tải dữ liệu Dashboard.', 'error');
+  }
+}
+
+function changeDashboardCalMonth(delta) {
+  const now = new Date();
+  const minDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 60);
+  const maxDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 180);
+
+  let m = dashCalState.month + delta;
+  let y = dashCalState.year;
+  if (m < 0) { m = 11; y -= 1; }
+  if (m > 11) { m = 0; y += 1; }
+
+  const monthStart = new Date(y, m, 1);
+  const monthEnd = new Date(y, m + 1, 0);
+  if (monthEnd < minDate || monthStart > maxDate) {
+    return showToast('Chỉ hỗ trợ xem lịch trong phạm vi 60 ngày trước và 180 ngày sau hiện tại.', 'info');
+  }
+
+  dashCalState.year = y;
+  dashCalState.month = m;
+  renderDashboardCalendar();
+}
+
+function renderDashboardCalendar() {
+  const y = dashCalState.year;
+  const m = dashCalState.month;
+  document.getElementById('dash-cal-month-label').textContent = `Tháng ${m + 1} / ${y}`;
+
+  const today = new Date();
+  const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const firstDay = new Date(y, m, 1);
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const startOffset = (firstDay.getDay() + 6) % 7;
+
+  let html = '';
+  for (let i = 0; i < startOffset; i++) {
+    html += '<div class="min-h-[74px] rounded-xl bg-slate-50/40"></div>';
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const d = new Date(y, m, day);
+    const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const dow = d.getDay();
+    const isWeekend = (dow === 0 || dow === 6);
+    const isToday = iso === todayISO;
+
+    const dayEvents = dashCalState.events.filter(e => e.dateISO === iso);
+    const dayLeaves = dashCalState.approvedLeaves.filter(l => iso >= l.startISO && iso <= l.endISO);
+
+    let cellBg = isWeekend ? 'bg-slate-100/90 border-slate-200/70' : 'bg-white border-slate-100';
+    if (isToday) cellBg += ' ring-2 ring-sky-400';
+
+    const badges = [];
+    dayEvents.forEach((ev, idx) => {
+      const loai = ev.LoaiSuKien.toLowerCase();
+      let c = 'bg-amber-100 text-amber-800';
+      if (loai.includes('lễ')) c = 'bg-rose-100 text-rose-700';
+      else if (loai.includes('kỷ niệm')) c = 'bg-blue-100 text-blue-700';
+
+      badges.push(`
+        <button type="button" onclick="openDashEventModal('event', '${iso}', ${idx})"
+          class="w-full text-left text-[10px] font-bold px-1.5 py-0.5 rounded truncate ${c} hover:opacity-80 transition">
+          ${ev.TenSuKienCongTy}
+        </button>
+      `);
+    });
+
+    dayLeaves.forEach((lv, idx) => {
+      badges.push(`
+        <button type="button" onclick="openDashEventModal('leave', '${iso}', ${idx})"
+          class="w-full text-left text-[10px] font-bold px-1.5 py-0.5 rounded truncate bg-emerald-100 text-emerald-700 hover:opacity-80 transition">
+          Nghỉ phép: ${lv.TenLoaiPhep}
+        </button>
+      `);
+    });
+
+    html += `
+      <div class="min-h-[74px] p-1.5 rounded-xl border ${cellBg} flex flex-col gap-1 overflow-hidden">
+        <div class="text-[11px] font-bold ${isToday ? 'text-sky-600' : (isWeekend ? 'text-rose-400' : 'text-slate-600')}">${day}</div>
+        <div class="space-y-1 overflow-y-auto">${badges.join('')}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('dashboard-calendar-grid').innerHTML = html;
+}
+
+function openDashEventModal(type, iso, idx) {
+  const titleEl = document.getElementById('dash-ev-title');
+  const bodyEl = document.getElementById('dash-ev-body');
+
+  if (type === 'event') {
+    const ev = dashCalState.events.filter(e => e.dateISO === iso)[idx];
+    if (!ev) return;
+    titleEl.textContent = ev.TenSuKienCongTy;
+    bodyEl.innerHTML = `
+      <div class="flex items-center justify-between text-xs pb-3 border-b border-slate-100">
+        <span class="font-semibold text-slate-500"><i class="fa-regular fa-calendar mr-1.5 text-sky-500"></i>${ev.NgaySuKien}</span>
+        <span class="px-2.5 py-0.5 rounded-full font-bold bg-sky-100 text-sky-700">${ev.LoaiSuKien}</span>
+      </div>
+      <p class="text-sm text-slate-700 leading-relaxed pt-3 whitespace-pre-line">${ev.NoiDungSuKien || 'Không có mô tả chi tiết.'}</p>
+    `;
+  } else {
+    const lv = dashCalState.approvedLeaves.filter(l => iso >= l.startISO && iso <= l.endISO)[idx];
+    if (!lv) return;
+    titleEl.textContent = 'Thông tin ngày nghỉ phép (Đã duyệt)';
+    bodyEl.innerHTML = `
+      <div class="space-y-3 text-sm">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="text-xs text-emerald-700 font-semibold">Loại phép</div>
+          <div class="font-extrabold text-emerald-900 mt-0.5">${lv.MaDanhMucPhep} (${lv.TenLoaiPhep})</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="text-xs text-slate-500 font-semibold">Thời gian nghỉ</div>
+          <div class="font-bold text-slate-800 mt-0.5">${lv.NgayBatDauNghi} - ${lv.NgayKetThucNghi}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('dash-event-modal').classList.remove('hidden');
+}
+
+function closeDashEventModal() {
+  document.getElementById('dash-event-modal').classList.add('hidden');
+}
+
+/* ==================== CẬP NHẬT & CROP ẢNH ĐẠI DIỆN ==================== */
+let avatarCropper = null;
+
+function triggerAvatarUpload() {
+  const input = document.getElementById('avatar-file-input');
+  input.value = '';
+  input.click();
+}
+
+function onAvatarFileSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    return showToast('Vui lòng chọn đúng định dạng tệp hình ảnh.', 'error');
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    return showToast('Kích thước ảnh tối đa là 10MB.', 'error');
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const imgEl = document.getElementById('avatar-crop-image');
+    imgEl.src = e.target.result;
+    document.getElementById('avatar-crop-modal').classList.remove('hidden');
+
+    if (avatarCropper) {
+      avatarCropper.destroy();
+      avatarCropper = null;
+    }
+
+    avatarCropper = new Cropper(imgEl, {
+      aspectRatio: 1,
+      viewMode: 1,
+      dragMode: 'move',
+      autoCropArea: 0.85,
+      responsive: true,
+      background: false
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function zoomAvatar(ratio) {
+  if (avatarCropper) avatarCropper.zoom(ratio);
+}
+
+function rotateAvatar(deg) {
+  if (avatarCropper) avatarCropper.rotate(deg);
+}
+
+function closeAvatarCropModal() {
+  if (avatarCropper) {
+    avatarCropper.destroy();
+    avatarCropper = null;
+  }
+  document.getElementById('avatar-crop-modal').classList.add('hidden');
+}
+
+async function saveCroppedAvatar() {
+  if (!avatarCropper) return;
+
+  const canvas = avatarCropper.getCroppedCanvas({
+    width: 400,
+    height: 400,
+    imageSmoothingQuality: 'high'
+  });
+
+  if (!canvas) return showToast('Không thể xử lý ảnh đã cắt.', 'error');
+
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+  const base64 = dataUrl.split(',')[1];
+
+  closeAvatarCropModal();
+  showLoading(true, 'Ảnh đại diện đang được cập nhật', 'Vui lòng đợi trong giây lát');
+
+  try {
+    const res = await callAPI('updateAvatar', {
+      maNhanVien: currentUser.MaNhanVien,
+      file: { mimeType: 'image/jpeg', base64 }
+    });
+    showLoading(false);
+
+    if (!res.success) return showToast(res.message, 'error');
+
+    document.getElementById('user-avatar').src = dataUrl;
+    currentUser.HinhAnhDaiDien = res.avatarUrl;
+
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (raw) {
+        const session = JSON.parse(raw);
+        session.user = currentUser;
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      }
+    } catch {}
+
+    showToast(res.message, 'success');
+  } catch {
+    showLoading(false);
+    showToast('Lỗi kết nối khi cập nhật ảnh đại diện.', 'error');
+  }
+}
