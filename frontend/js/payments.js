@@ -2,7 +2,7 @@
 async function loadBankList() {
   if (bankList.length > 0) return;
   try {
-    const res = await fetch('./DS_nganhang.txt');
+    const res = await fetch('./frontend/DS_nganhang.txt');
     const text = await res.text();
     bankList = text.split('\n').map(b => b.trim()).filter(Boolean);
   } catch {
