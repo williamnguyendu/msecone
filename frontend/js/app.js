@@ -23,6 +23,7 @@ async function loadHtmlPartials() {
   initAuthHandlers();
   initPaymentHandlers();
   initLeaveHandlers();
+  initLeaveApprovalHandlers();
 
   const splash = document.getElementById('splash-screen');
   const authWrapper = document.getElementById('auth-card-wrapper');

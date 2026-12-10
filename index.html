@@ -48,7 +48,7 @@
     </div>
   </div>
 
-  <!-- AUTH SECTION (Nạp từ file riêng) -->
+  <!-- AUTH SECTION -->
   <div data-include="./frontend/views/auth.html"></div>
 
   <!-- MAIN APP SHELL -->
@@ -102,6 +102,11 @@
               class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
               <i class="fa-solid fa-calendar-minus w-5 text-center"></i>
               <span>Nghỉ phép</span>
+            </button>
+            <button id="nav-leave-approvals" onclick="navigateTo('leave-approvals')" data-nav="leave-approvals"
+              class="hidden nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+              <i class="fa-solid fa-clipboard-check w-5 text-center"></i>
+              <span>Phê duyệt nghỉ phép</span>
             </button>
           </div>
         </div>
@@ -181,12 +186,13 @@
         </div>
       </header>
 
-      <!-- NỘI DUNG CÁC TIỂU MỤC (Nạp tự động từ frontend/views/) -->
+      <!-- NỘI DUNG CÁC TIỂU MỤC -->
       <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
         <div data-include="./frontend/views/dashboard.html"></div>
         <div data-include="./frontend/views/payments.html"></div>
         <div data-include="./frontend/views/contracts.html"></div>
         <div data-include="./frontend/views/leaves.html"></div>
+        <div data-include="./frontend/views/leave-approvals.html"></div>
         <div data-include="./frontend/views/account.html"></div>
       </main>
     </div>
@@ -219,12 +225,13 @@
   <!-- MODULAR SCRIPTS -->
   <script src="./frontend/js/config.js"></script>
   <script src="./frontend/js/utils.js"></script>
-  <script src="./frontend/js/auth.js?v=2"></script>
-  <script src="./frontend/js/dashboard.js?v=4"></script>
+  <script src="./frontend/js/auth.js?v=3"></script>
+  <script src="./frontend/js/dashboard.js?v=5"></script>
   <script src="./frontend/js/payments.js?v=2"></script>
   <script src="./frontend/js/contracts.js"></script>
-  <script src="./frontend/js/leaves.js?v=4"></script>
-  <script src="./frontend/js/notifications.js"></script>
-  <script src="./frontend/js/app.js?v=2"></script>
+  <script src="./frontend/js/leaves.js?v=5"></script>
+  <script src="./frontend/js/leave-approvals.js"></script>
+  <script src="./frontend/js/notifications.js?v=2"></script>
+  <script src="./frontend/js/app.js?v=3"></script>
 </body>
 </html>

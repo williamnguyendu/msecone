@@ -2,7 +2,8 @@ const loadedPages = {
   dashboard: false,
   payments: false,
   contracts: false,
-  leaves: false
+  leaves: false,
+  leaveApprovals: false
 };
 
 const dashCalState = {
@@ -17,6 +18,7 @@ function enterApp() {
   loadedPages.payments = false;
   loadedPages.contracts = false;
   loadedPages.leaves = false;
+  loadedPages.leaveApprovals = false;
 
   document.getElementById('auth-section').classList.add('hidden');
   document.getElementById('app-section').classList.remove('hidden');
@@ -32,6 +34,11 @@ function enterApp() {
   document.getElementById('user-email').textContent = currentUser.Email;
   document.getElementById('user-gender').textContent = currentUser.GioiTinh || '--';
   document.getElementById('user-dob').textContent = currentUser.NgaySinh || '--';
+
+  // Phân quyền hiển thị menu Phê duyệt nghỉ phép (NhomQuyen_CapQuanLy = TRUE)
+  const isManager = Boolean(currentUser.roles && currentUser.roles.quanLy);
+  const navApproval = document.getElementById('nav-leave-approvals');
+  if (navApproval) navApproval.classList.toggle('hidden', !isManager);
 
   loadHeaderNotifications();
 
@@ -50,6 +57,10 @@ function enterApp() {
     navigateTo('leaves');
     if (targetCode) openLeaveDetailByCode(targetCode);
     window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (targetPage === 'leave-approvals' && isManager) {
+    navigateTo('leave-approvals');
+    if (targetCode) openLeaveApprovalDetailByCode(targetCode);
+    window.history.replaceState({}, document.title, window.location.pathname);
   } else if (targetPage === 'notifications') {
     navigateTo('notifications');
     window.history.replaceState({}, document.title, window.location.pathname);
@@ -65,17 +76,24 @@ function toggleSidebar(open) {
 
 function navigateTo(page, forceReload = false) {
   toggleSidebar(false);
+
+  if (page === 'leave-approvals' && !(currentUser && currentUser.roles && currentUser.roles.quanLy)) {
+    showToast('Bạn không có quyền truy cập chức năng Phê duyệt nghỉ phép.', 'error');
+    return navigateTo('dashboard');
+  }
+
   const titles = {
     'dashboard': 'Bảng điều khiển',
     'payments': 'Thanh toán chi phí',
     'contracts': 'Hợp đồng lao động',
     'leaves': 'Nghỉ phép',
+    'leave-approvals': 'Phê duyệt nghỉ phép',
     'notifications': 'Thông báo',
     'change-password': 'Đổi mật khẩu'
   };
   document.getElementById('page-title').textContent = titles[page] || 'Bảng điều khiển';
 
-  ['dashboard', 'payments', 'contracts', 'leaves', 'notifications', 'change-password'].forEach(p => {
+  ['dashboard', 'payments', 'contracts', 'leaves', 'leave-approvals', 'notifications', 'change-password'].forEach(p => {
     const el = document.getElementById(`page-${p}`);
     if (el) el.classList.toggle('hidden', p !== page);
   });
@@ -99,6 +117,9 @@ function navigateTo(page, forceReload = false) {
   if (page === 'leaves' && (!loadedPages.leaves || forceReload)) {
     loadLeavesPage(1);
   }
+  if (page === 'leave-approvals' && (!loadedPages.leaveApprovals || forceReload)) {
+    loadLeaveApprovalsPage(1);
+  }
   if (page === 'notifications') {
     loadNotificationsPage(1);
   }
@@ -119,7 +140,6 @@ async function loadDashboardData() {
 
     loadedPages.dashboard = true;
 
-    // 1. Yêu cầu thanh toán của tôi
     if (!res.pendingPayments.length) {
       payList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Bạn chưa có yêu cầu thanh toán nào đang chờ xử lý.</p>`;
     } else {
@@ -134,7 +154,6 @@ async function loadDashboardData() {
       `).join('');
     }
 
-    // 2. Danh sách đơn nghỉ phép (Chờ duyệt)
     const pendingLeaves = res.pendingLeaves || [];
     if (!pendingLeaves.length) {
       leaveList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Không có đơn nghỉ phép nào đang chờ duyệt.</p>`;
@@ -153,7 +172,6 @@ async function loadDashboardData() {
       `).join('');
     }
 
-    // 3. Calendar Lịch sự kiện
     dashCalState.events = res.calendarEvents || [];
     dashCalState.approvedLeaves = res.approvedLeaves || [];
     const now = new Date();

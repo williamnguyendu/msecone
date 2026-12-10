@@ -275,13 +275,33 @@ function openLeaveDetailModal(index) {
     fileEl.innerHTML = '<span class="text-slate-400">Không có file đính kèm.</span>';
   }
 
-  const canCancel = item.TrangThai === 'Chờ duyệt';
+  const canCancel = item.TrangThai === 'Chờ duyệt' && item.MaNhanVien_XinNghi === currentUser.MaNhanVien;
   document.getElementById('btn-cancel-leave').classList.toggle('hidden', !canCancel);
   document.getElementById('leave-detail-modal').classList.remove('hidden');
 }
 
 function closeLeaveDetailModal() {
   document.getElementById('leave-detail-modal').classList.add('hidden');
+}
+
+async function openLeaveDetailByCode(code) {
+  showLoading(true, 'Đang mở chi tiết đơn nghỉ phép...', `Đang tải thông tin mã ${code}`);
+  try {
+    const res = await callAPI('getLeaveByCode', { maDon: code });
+    showLoading(false);
+    if (!res.success) return showToast(res.message, 'error');
+
+    const tempIdx = leaveState.items.findIndex(i => i.MaDonXinNghiPhep === code);
+    if (tempIdx >= 0) {
+      openLeaveDetailModal(tempIdx);
+    } else {
+      leaveState.items.unshift(res.item);
+      openLeaveDetailModal(0);
+    }
+  } catch {
+    showLoading(false);
+    showToast('Không thể tải chi tiết đơn nghỉ phép.', 'error');
+  }
 }
 
 function openLeaveCancelConfirmModal() {
@@ -615,6 +635,15 @@ function recalculateLeaveSelection() {
   const alertBox = document.getElementById('lv-validation-alert');
   let errMsg = '';
 
+  // Chặn chọn ngày nghỉ vắt qua 2 năm (áp dụng cho tất cả các loại phép)
+  if (sISO && eISO) {
+    const sYear = parseISOToDate(sISO).getFullYear();
+    const eYear = parseISOToDate(eISO).getFullYear();
+    if (sYear !== eYear) {
+      errMsg = 'Không được chọn ngày nghỉ phép vắt qua 2 năm. Vui lòng tạo đơn riêng cho năm mới.';
+    }
+  }
+
   const isAnnual = selectedType && (
     String(selectedType.MaLoaiPhep || '').trim().toUpperCase() === 'PHEPNAM' ||
     String(selectedType.MaLoaiPhep || '').trim() === 'Nghỉ phép năm'
@@ -634,7 +663,7 @@ function recalculateLeaveSelection() {
     document.getElementById('lv-annual-remaining').className = `text-base font-extrabold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
     annualBox.classList.remove('hidden');
 
-    if (totalDays > available) {
+    if (!errMsg && totalDays > available) {
       errMsg = `Số ngày xin nghỉ (${totalDays} ngày) vượt quá số phép năm khả dụng (${available} ngày).`;
     }
   } else {
@@ -651,7 +680,7 @@ function recalculateLeaveSelection() {
     }
   }
 
-  if (sISO && totalDays === 0) {
+  if (!errMsg && sISO && totalDays === 0) {
     errMsg = 'Khoảng thời gian chọn chỉ rơi vào ngày nghỉ cuối tuần hoặc ngày lễ (0 ngày làm việc).';
   }
 

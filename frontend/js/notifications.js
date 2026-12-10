@@ -79,6 +79,9 @@ async function onClickNotification(maTB, link, isRead) {
     if (page === 'leaves') {
       navigateTo('leaves');
       if (code) openLeaveDetailByCode(code);
+    } else if (page === 'leave-approvals') {
+      navigateTo('leave-approvals');
+      if (code) openLeaveApprovalDetailByCode(code);
     } else if (page === 'payments') {
       navigateTo('payments');
       if (code) openPaymentDetailByCode(code);
@@ -153,7 +156,6 @@ function changeNotifPage(delta) {
   if (next >= 1 && next <= notifState.totalPages) loadNotificationsPage(next);
 }
 
-// Đóng dropdown khi click ra ngoài
 document.addEventListener('click', (e) => {
   const wrap = document.getElementById('notif-wrapper');
   const dd = document.getElementById('notif-dropdown');
