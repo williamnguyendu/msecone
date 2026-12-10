@@ -1,8 +1,49 @@
 const OTP_COOLDOWN_KEY = 'msec_otp_cooldown_until';
 let otpCooldownInterval = null;
 
+const IDLE_TIMEOUT_MS = 60 * 60 * 1000; // 1 giờ không thao tác
+const LAST_ACTIVITY_KEY = 'msec_last_activity';
+let lastActivityWrite = 0;
+let idleCheckInterval = null;
+
+/* ---------- THEO DÕI KHÔNG THAO TÁC (AUTO LOGOUT 1 GIỜ) ---------- */
+function recordUserActivity(force = false) {
+  if (!currentToken && !force) return;
+  const now = Date.now();
+  if (force || now - lastActivityWrite > 5000) {
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
+    lastActivityWrite = now;
+  }
+}
+
+function checkIdleTimeout() {
+  if (!currentToken) return;
+  const last = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || 0);
+  if (last && Date.now() - last >= IDLE_TIMEOUT_MS) {
+    logout(true);
+    showToast('Hệ thống đã tự động đăng xuất do quá 1 giờ không thao tác.', 'info');
+  }
+}
+
+function initIdleWatcher() {
+  const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'];
+  events.forEach(evt => {
+    window.addEventListener(evt, () => recordUserActivity(false), { passive: true });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkIdleTimeout();
+  });
+
+  if (!idleCheckInterval) {
+    idleCheckInterval = setInterval(checkIdleTimeout, 30 * 1000);
+  }
+}
+
+/* ---------- QUẢN LÝ PHIÊN ĐĂNG NHẬP ---------- */
 function saveSession(user, token, expiresAt) {
   localStorage.setItem(SESSION_KEY, JSON.stringify({ user, token, expiresAt }));
+  recordUserActivity(true);
 }
 
 function loadSession() {
@@ -10,10 +51,15 @@ function loadSession() {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (!data.token || !data.user || Date.now() > data.expiresAt) {
+    const lastActivity = Number(localStorage.getItem(LAST_ACTIVITY_KEY) || 0);
+    const isIdleExpired = lastActivity && (Date.now() - lastActivity >= IDLE_TIMEOUT_MS);
+
+    if (!data.token || !data.user || Date.now() > data.expiresAt || isIdleExpired) {
       localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(LAST_ACTIVITY_KEY);
       return null;
     }
+    recordUserActivity(true);
     return data;
   } catch {
     return null;
@@ -23,6 +69,7 @@ function loadSession() {
 function logout(silent = false) {
   const tokenToRevoke = currentToken;
   localStorage.removeItem(SESSION_KEY);
+  localStorage.removeItem(LAST_ACTIVITY_KEY);
   currentUser = null;
   currentToken = null;
 
@@ -132,6 +179,7 @@ async function resendForgotOtp() {
   }
 }
 
+/* ---------- PHIÊN BẢN MỚI NHẤT ---------- */
 async function loadLatestVersion() {
   try {
     const res = await callAPI('getLatestVersion');
@@ -148,8 +196,10 @@ async function loadLatestVersion() {
   }
 }
 
+/* ---------- KHỞI TẠO SỰ KIỆN AUTH ---------- */
 function initAuthHandlers() {
   syncOtpCooldownUI();
+  initIdleWatcher();
 
   document.getElementById('form-login').addEventListener('submit', async (e) => {
     e.preventDefault();
