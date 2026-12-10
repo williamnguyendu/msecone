@@ -1,4 +1,23 @@
-(function init() {
+async function loadHtmlPartials() {
+  const placeholders = Array.from(document.querySelectorAll('[data-include]'));
+  await Promise.all(
+    placeholders.map(async (el) => {
+      const url = el.getAttribute('data-include');
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          el.outerHTML = await res.text();
+        }
+      } catch (err) {
+        console.error('Lỗi tải giao diện:', url, err);
+      }
+    })
+  );
+}
+
+(async function init() {
+  await loadHtmlPartials();
+
   startVNClock();
   loadLatestVersion();
   initAuthHandlers();

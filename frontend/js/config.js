@@ -1,5 +1,5 @@
 // THAY BẰNG URL WEB APP CỦA GOOGLE APPS SCRIPT SAU KHI DEPLOY
-const API_URL = 'https://script.google.com/macros/s/AKfycbyHf7q5w0tSLZY8aAbYdn4XPmnagZW6f91g1Z0fCIEPSdbPYOqKjEukM_JLivxElXJ2cg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwXiW-bhSYXiUpx6VQCK7sbczC7Mctt3zmjkH6u54OeG3FwB05j23j7yoBmMrhFXbNMQA/exec';
 const SESSION_KEY = 'msec_portal_session';
 
 let currentUser = null;
