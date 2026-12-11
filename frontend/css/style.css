@@ -124,3 +124,120 @@ body {
 .inline-progress-bar {
   animation: indeterminateBar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+/* ==================== HIỆU ỨNG MỞ TRANG KHI ĐĂNG NHẬP THÀNH CÔNG ==================== */
+#auth-section.auth-exit-animate {
+  pointer-events: none;
+  animation: authSectionFadeOut 0.9s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+#auth-section.auth-exit-animate #auth-card-wrapper {
+  perspective: 1400px;
+}
+
+/* Hộp bên trái (Thương hiệu & Phiên bản) lăn mở sang trái */
+#auth-section.auth-exit-animate #auth-card-wrapper > div:first-child {
+  transform-origin: bottom left;
+  will-change: transform, opacity;
+  animation: authRollOpenLeft 0.9s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+/* Hộp bên phải (Form đăng nhập) lăn mở sang phải */
+#auth-section.auth-exit-animate #auth-card-wrapper > div:last-child {
+  transform-origin: bottom right;
+  will-change: transform, opacity;
+  animation: authRollOpenRight 0.9s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+/* Các khối hộp trang trí bay dạt ra 2 bên */
+#auth-section.auth-exit-animate .pointer-events-none > div:nth-child(1) {
+  will-change: transform, opacity;
+  animation: authBlockFlyLeftTop 0.85s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+}
+
+#auth-section.auth-exit-animate .pointer-events-none > div:nth-child(3) {
+  will-change: transform, opacity;
+  animation: authBlockFlyLeftBottom 0.85s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+}
+
+#auth-section.auth-exit-animate .pointer-events-none > div:nth-child(2) {
+  will-change: transform, opacity;
+  animation: authBlockFlyRightTop 0.85s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+}
+
+#auth-section.auth-exit-animate .pointer-events-none > div:nth-child(4) {
+  will-change: transform, opacity;
+  animation: authBlockFlyRightBottom 0.85s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+}
+
+/* Giao diện chính hiện ra mượt mà phía sau */
+#app-section.app-enter-animate {
+  will-change: transform, opacity;
+  animation: appWorkspaceReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes authRollOpenLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(0deg) scale(1);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(-6%, -1.5%, 0) rotateZ(-3deg) rotateY(-6deg) scale(0.99);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-125%, 6%, 0) rotateZ(-24deg) rotateY(-22deg) scale(0.88);
+  }
+}
+
+@keyframes authRollOpenRight {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(0deg) scale(1);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(6%, -1.5%, 0) rotateZ(3deg) rotateY(6deg) scale(0.99);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(125%, 6%, 0) rotateZ(24deg) rotateY(22deg) scale(0.88);
+  }
+}
+
+@keyframes authBlockFlyLeftTop {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate3d(-120vw, -22vh, 0) rotate(-55deg) scale(0.65); }
+}
+
+@keyframes authBlockFlyLeftBottom {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate3d(-120vw, 22vh, 0) rotate(-45deg) scale(0.65); }
+}
+
+@keyframes authBlockFlyRightTop {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate3d(120vw, -22vh, 0) rotate(55deg) scale(0.65); }
+}
+
+@keyframes authBlockFlyRightBottom {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  100% { opacity: 0; transform: translate3d(120vw, 22vh, 0) rotate(45deg) scale(0.65); }
+}
+
+@keyframes authSectionFadeOut {
+  0%, 35% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes appWorkspaceReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

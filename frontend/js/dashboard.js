@@ -14,7 +14,7 @@ const dashCalState = {
   approvedLeaves: []
 };
 
-function enterApp() {
+function enterApp(withTransition = false) {
   loadedPages.dashboard = false;
   loadedPages.profileDocs = false;
   loadedPages.payments = false;
@@ -22,8 +22,24 @@ function enterApp() {
   loadedPages.leaves = false;
   loadedPages.leaveApprovals = false;
 
-  document.getElementById('auth-section').classList.add('hidden');
-  document.getElementById('app-section').classList.remove('hidden');
+  const authEl = document.getElementById('auth-section');
+  const appEl = document.getElementById('app-section');
+
+  if (withTransition && !authEl.classList.contains('hidden')) {
+    appEl.classList.remove('hidden');
+    appEl.classList.add('app-enter-animate');
+    authEl.classList.add('fixed', 'inset-0', 'z-50', 'auth-exit-animate');
+
+    setTimeout(() => {
+      authEl.classList.add('hidden');
+      authEl.classList.remove('fixed', 'inset-0', 'z-50', 'auth-exit-animate');
+      appEl.classList.remove('app-enter-animate');
+    }, 900);
+  } else {
+    authEl.classList.add('hidden');
+    authEl.classList.remove('fixed', 'inset-0', 'z-50', 'auth-exit-animate');
+    appEl.classList.remove('hidden', 'app-enter-animate');
+  }
 
   const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.HoTenNhanVien)}&background=0284c7&color=fff&size=128`;
   const avatarEl = document.getElementById('user-avatar');

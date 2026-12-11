@@ -82,7 +82,8 @@ function logout(silent = false) {
   }
 
   document.getElementById('app-section').classList.add('hidden');
-  document.getElementById('auth-section').classList.remove('hidden');
+  const authEl = document.getElementById('auth-section');
+  authEl.classList.remove('hidden', 'fixed', 'inset-0', 'z-50', 'auth-exit-animate');
   switchAuthView('login');
   if (!silent) showToast('Đã đăng xuất khỏi hệ thống.', 'info');
 }
@@ -217,7 +218,7 @@ function initAuthHandlers() {
       currentToken = res.token;
       saveSession(currentUser, currentToken, res.expiresAt);
       showToast(`Chào mừng ${currentUser.HoTenNhanVien} quay trở lại!`, 'success');
-      enterApp();
+      enterApp(true);
     } catch {
       showLoading(false);
       showToast('Lỗi kết nối tới máy chủ API.', 'error');

@@ -20,6 +20,7 @@ async function loadHtmlPartials() {
 
   startVNClock();
   loadLatestVersion();
+  if (typeof initLoginTheme === 'function') initLoginTheme();
   initAuthHandlers();
   initProfileDocsHandlers();
   initPaymentHandlers();

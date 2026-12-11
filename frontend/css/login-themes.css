@@ -1,0 +1,351 @@
+/* ==================== KHUNG CHỨA CHỦ ĐỀ TRANG ĐĂNG NHẬP ==================== */
+#auth-section {
+  position: relative;
+  overflow: hidden;
+  transition: background 0.6s ease;
+}
+
+#auth-card-wrapper {
+  position: relative;
+  z-index: 10;
+}
+
+.msec-theme-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.msec-theme-card-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  overflow: visible;
+}
+
+/* ==================== 1. GIÁNG SINH ==================== */
+#auth-section.theme-giang-sinh {
+  background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 48%, #dbeafe 100%);
+}
+
+.xmas-snow-cap-left {
+  position: absolute;
+  top: -11px;
+  left: 14px;
+  width: 44%;
+  max-width: 390px;
+  filter: drop-shadow(0 4px 6px rgba(14, 116, 144, 0.14));
+}
+
+.xmas-snow-cap-right {
+  position: absolute;
+  top: -11px;
+  right: 14px;
+  width: 46%;
+  max-width: 410px;
+  filter: drop-shadow(0 4px 6px rgba(14, 116, 144, 0.14));
+}
+
+.xmas-tree-corner {
+  position: absolute;
+  bottom: -14px;
+  left: -42px;
+  width: 118px;
+  filter: drop-shadow(0 10px 18px rgba(15, 118, 110, 0.18));
+  animation: gentleFloatSway 5s ease-in-out infinite;
+}
+
+.xmas-twinkle {
+  animation: xmasBlink 2.2s ease-in-out infinite alternate;
+}
+.xmas-twinkle-delay {
+  animation: xmasBlink 2.2s ease-in-out 1.1s infinite alternate;
+}
+
+.xmas-snowflake {
+  position: absolute;
+  top: -24px;
+  color: #ffffff;
+  text-shadow: 0 0 6px rgba(56, 189, 248, 0.65);
+  user-select: none;
+  animation: snowFall linear infinite;
+}
+
+@keyframes snowFall {
+  0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.92; }
+  88% { opacity: 0.85; }
+  100% { transform: translateY(105vh) translateX(28px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes xmasBlink {
+  0% { opacity: 0.45; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1.12); }
+}
+
+/* ==================== 2. TẾT DƯƠNG LỊCH ==================== */
+#auth-section.theme-tet-duong-lich {
+  background: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 50%, #fef9c3 100%);
+}
+
+.ny-firework {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  opacity: 0;
+  animation: fireworkBloom 3.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.ny-firework-1 { top: 6%; left: 7%; animation-delay: 0s; }
+.ny-firework-2 { top: 8%; right: 8%; width: 170px; height: 170px; animation-delay: 1.3s; }
+.ny-firework-3 { bottom: 10%; left: 10%; width: 130px; height: 130px; animation-delay: 2.4s; }
+.ny-firework-4 { bottom: 12%; right: 9%; width: 140px; height: 140px; animation-delay: 0.7s; }
+
+@keyframes fireworkBloom {
+  0% { transform: scale(0.15) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.95; }
+  65% { transform: scale(1) rotate(18deg); opacity: 0.85; }
+  100% { transform: scale(1.22) rotate(28deg); opacity: 0; }
+}
+
+/* ==================== 3. TẾT ÂM LỊCH ==================== */
+#auth-section.theme-tet-am-lich {
+  background: linear-gradient(135deg, #fffbeb 0%, #f0f9ff 52%, #fff1f2 100%);
+}
+
+.tet-branch-left {
+  position: absolute;
+  top: -26px;
+  left: -38px;
+  width: 210px;
+  transform-origin: top left;
+  filter: drop-shadow(0 8px 14px rgba(244, 63, 94, 0.14));
+  animation: branchSway 6s ease-in-out infinite;
+}
+
+.tet-branch-right {
+  position: absolute;
+  top: -26px;
+  right: -38px;
+  width: 210px;
+  transform-origin: top right;
+  filter: drop-shadow(0 8px 14px rgba(245, 158, 11, 0.16));
+  animation: branchSwayReverse 6.5s ease-in-out infinite;
+}
+
+.tet-lixi-swing {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: pendulumSwing 3.4s ease-in-out infinite;
+}
+
+.tet-petal {
+  position: absolute;
+  top: -20px;
+  border-radius: 70% 0 70% 0;
+  opacity: 0.85;
+  animation: petalDrift linear infinite;
+}
+
+@keyframes branchSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.2deg); }
+}
+
+@keyframes branchSwayReverse {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2.2deg); }
+}
+
+@keyframes pendulumSwing {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes petalDrift {
+  0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+  15% { opacity: 0.9; }
+  100% { transform: translateY(104vh) translateX(-45px) rotate(320deg); opacity: 0; }
+}
+
+/* ==================== 4. VĂN HOÁ VIỆT NAM ==================== */
+#auth-section.theme-van-hoa-viet-nam {
+  background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #fefce8 100%);
+}
+
+.vn-map-backdrop {
+  position: absolute;
+  right: 4%;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 86%;
+  max-height: 680px;
+  opacity: 0.34;
+}
+
+.vn-nonla-corner {
+  position: absolute;
+  top: -24px;
+  left: -26px;
+  width: 105px;
+  filter: drop-shadow(0 8px 14px rgba(180, 83, 9, 0.16));
+  animation: gentleFloatSway 5.5s ease-in-out infinite;
+}
+
+.vn-boat-water {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  height: 76px;
+  overflow: hidden;
+}
+
+.vn-boat-glide {
+  position: absolute;
+  bottom: 12px;
+  width: 145px;
+  animation: boatSailAcross 24s linear infinite;
+}
+
+@keyframes boatSailAcross {
+  0% { left: -160px; transform: translateY(0px) rotate(-1deg); }
+  25% { transform: translateY(-3px) rotate(1deg); }
+  50% { transform: translateY(0px) rotate(-1deg); }
+  75% { transform: translateY(-3px) rotate(1deg); }
+  100% { left: calc(100% + 160px); transform: translateY(0px) rotate(0deg); }
+}
+
+/* ==================== 5. TRUNG THU ==================== */
+#auth-section.theme-trung-thu {
+  background: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 48%, #fef3c7 100%);
+}
+
+.midautumn-moon {
+  position: absolute;
+  top: 5%;
+  right: 7%;
+  width: 130px;
+  height: 130px;
+  filter: drop-shadow(0 0 28px rgba(251, 191, 36, 0.45));
+}
+
+.midautumn-lantern {
+  position: absolute;
+  top: -18px;
+  right: -24px;
+  width: 112px;
+  transform-origin: top center;
+  filter: drop-shadow(0 10px 16px rgba(239, 68, 68, 0.2));
+  animation: pendulumSwing 3.8s ease-in-out infinite;
+}
+
+.midautumn-mooncake {
+  position: absolute;
+  bottom: -16px;
+  left: -22px;
+  width: 96px;
+  filter: drop-shadow(0 8px 14px rgba(180, 83, 9, 0.18));
+}
+
+/* ==================== 6 & 7. GIẢI PHÓNG MIỀN NAM & QUỐC KHÁNH (CỜ BAY PHẤP PHỚI) ==================== */
+#auth-section.theme-giai-phong-mien-nam,
+#auth-section.theme-quoc-khanh {
+  background: linear-gradient(135deg, #e0f2fe 0%, #fffbeb 52%, #fee2e2 100%);
+}
+
+.vn-flag-stage {
+  position: absolute;
+  top: 7%;
+  left: 4.5%;
+  display: flex;
+  align-items: flex-start;
+  filter: drop-shadow(0 12px 20px rgba(185, 28, 28, 0.22));
+}
+
+.vn-flag-pole {
+  width: 6px;
+  height: 230px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #cbd5e1, #f8fafc, #94a3b8);
+  position: relative;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+
+.vn-flag-pole::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fef08a, #eab308);
+  box-shadow: 0 2px 6px rgba(202, 138, 4, 0.4);
+}
+
+.vn-flag-cloth {
+  display: flex;
+  width: 162px;
+  height: 108px;
+  margin-top: 6px;
+  margin-left: -1px;
+}
+
+.vn-flag-slice {
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  animation: vnFlagWave 1.8s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.09s);
+}
+
+.vn-flag-slice svg {
+  position: absolute;
+  top: 0;
+  left: calc(var(--i) * -9px);
+  width: 162px;
+  height: 108px;
+  max-width: none;
+}
+
+@keyframes vnFlagWave {
+  0%, 100% {
+    transform: translateY(0px) skewY(0deg);
+    filter: brightness(1);
+  }
+  25% {
+    transform: translateY(-4px) skewY(-3deg);
+    filter: brightness(1.07);
+  }
+  50% {
+    transform: translateY(0px) skewY(0deg);
+    filter: brightness(0.95);
+  }
+  75% {
+    transform: translateY(4px) skewY(3deg);
+    filter: brightness(0.9);
+  }
+}
+
+@keyframes gentleFloatSway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1.5deg); }
+}
+
+/* ==================== RESPONSIVE CHO MÀN HÌNH NHỎ ==================== */
+@media (max-width: 1024px) {
+  .xmas-snow-cap-left { width: 82%; max-width: 440px; }
+  .xmas-snow-cap-right { display: none; }
+  .tet-branch-left, .tet-branch-right { width: 155px; }
+  .vn-flag-stage { transform: scale(0.78); transform-origin: top left; top: 2%; left: 2%; }
+}
+
+@media (max-width: 640px) {
+  .xmas-tree-corner, .vn-nonla-corner, .midautumn-mooncake { transform: scale(0.75); }
+  .vn-flag-stage { transform: scale(0.62); }
+}
