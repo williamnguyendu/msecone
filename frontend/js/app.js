@@ -21,6 +21,7 @@ async function loadHtmlPartials() {
   startVNClock();
   loadLatestVersion();
   initAuthHandlers();
+  initProfileDocsHandlers();
   initPaymentHandlers();
   initLeaveHandlers();
   initLeaveApprovalHandlers();

@@ -20,11 +20,14 @@
   <!-- KPI BOXES -->
   <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
     <div class="md:col-span-8 bg-white rounded-2xl border border-sky-200/80 p-5 shadow-sm flex flex-col justify-between">
-      <div class="flex items-center justify-between mb-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <span class="text-xs font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">
           Phép năm còn hiệu lực (<span id="leave-quota-year">--</span>)
         </span>
-        <span class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-calendar-days"></i></span>
+        <button type="button" onclick="openLeaveLogsModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition">
+          <i class="fa-solid fa-clock-rotate-left"></i> Lịch sử biến động
+        </button>
       </div>
       <div class="text-3xl font-extrabold text-sky-700 mb-3" id="leave-quota-remaining">0 ngày</div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-100 text-xs">
@@ -137,6 +140,52 @@
           Trang sau <i class="fa-solid fa-chevron-right ml-1"></i>
         </button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LỊCH SỬ BIẾN ĐỘNG QUỸ PHÉP NĂM -->
+<div id="leave-logs-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden border border-sky-100">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-slate-800 text-base sm:text-lg">Lịch sử biến động phép năm <span id="lv-logs-year-label" class="text-sky-600">--</span></h3>
+          <p class="text-xs text-slate-500">Chi tiết các lần cộng / trừ quỹ phép năm của bạn</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeLeaveLogsModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 z-10">
+          <tr class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500 font-bold">
+            <th class="py-3.5 px-4 whitespace-nowrap">Mã đơn xin nghỉ phép</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Số ngày biến động</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Loại biến động</th>
+            <th class="py-3.5 px-4">Diễn giải</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Người thực hiện</th>
+            <th class="py-3.5 px-4 whitespace-nowrap">Thời điểm thực hiện</th>
+          </tr>
+        </thead>
+        <tbody id="lv-logs-table-body" class="divide-y divide-slate-100 text-sm">
+          <tr><td colspan="6" class="py-8 text-center text-slate-400">Đang tải dữ liệu...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-4 text-xs">
+        <span class="inline-flex items-center gap-1.5 text-rose-700 font-semibold"><span class="w-3 h-3 rounded bg-rose-200 border border-rose-300"></span>Trừ phép</span>
+        <span class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold"><span class="w-3 h-3 rounded bg-emerald-200 border border-emerald-300"></span>Cộng phép</span>
+      </div>
+      <button type="button" onclick="closeLeaveLogsModal()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Đóng</button>
     </div>
   </div>
 </div>

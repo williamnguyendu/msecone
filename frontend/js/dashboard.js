@@ -1,5 +1,6 @@
 const loadedPages = {
   dashboard: false,
+  profileDocs: false,
   payments: false,
   contracts: false,
   leaves: false,
@@ -15,6 +16,7 @@ const dashCalState = {
 
 function enterApp() {
   loadedPages.dashboard = false;
+  loadedPages.profileDocs = false;
   loadedPages.payments = false;
   loadedPages.contracts = false;
   loadedPages.leaves = false;
@@ -40,6 +42,7 @@ function enterApp() {
   const navApproval = document.getElementById('nav-leave-approvals');
   if (navApproval) navApproval.classList.toggle('hidden', !isManager);
 
+  switchProfileTab('general');
   loadHeaderNotifications();
 
   const params = new URLSearchParams(window.location.search);
@@ -83,7 +86,7 @@ function navigateTo(page, forceReload = false) {
   }
 
   const titles = {
-    'dashboard': 'Bảng điều khiển',
+    'dashboard': 'Trang cá nhân',
     'payments': 'Thanh toán chi phí',
     'contracts': 'Hợp đồng lao động',
     'leaves': 'Nghỉ phép',
@@ -91,7 +94,7 @@ function navigateTo(page, forceReload = false) {
     'notifications': 'Thông báo',
     'change-password': 'Đổi mật khẩu'
   };
-  document.getElementById('page-title').textContent = titles[page] || 'Bảng điều khiển';
+  document.getElementById('page-title').textContent = titles[page] || 'Trang cá nhân';
 
   ['dashboard', 'payments', 'contracts', 'leaves', 'leave-approvals', 'notifications', 'change-password'].forEach(p => {
     const el = document.getElementById(`page-${p}`);
@@ -125,6 +128,25 @@ function navigateTo(page, forceReload = false) {
   }
 }
 
+function switchProfileTab(tab) {
+  ['general', 'docs', 'achievements'].forEach(t => {
+    const el = document.getElementById(`profile-tab-${t}`);
+    if (el) el.classList.toggle('hidden', t !== tab);
+  });
+
+  document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+    const active = btn.dataset.profileTab === tab;
+    btn.classList.toggle('bg-sky-600', active);
+    btn.classList.toggle('text-white', active);
+    btn.classList.toggle('shadow-sm', active);
+    btn.classList.toggle('text-slate-600', !active);
+  });
+
+  if (tab === 'docs' && !loadedPages.profileDocs) {
+    loadPersonalDocsTab();
+  }
+}
+
 async function loadDashboardData() {
   const payList = document.getElementById('dashboard-payments-list');
   const leaveList = document.getElementById('dashboard-leaves-list');
@@ -140,6 +162,7 @@ async function loadDashboardData() {
 
     loadedPages.dashboard = true;
 
+    // 1. Box Yêu cầu thanh toán của tôi
     if (!res.pendingPayments.length) {
       payList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Bạn chưa có yêu cầu thanh toán nào đang chờ xử lý.</p>`;
     } else {
@@ -154,6 +177,7 @@ async function loadDashboardData() {
       `).join('');
     }
 
+    // 2. Box Danh sách đơn nghỉ phép (Chờ duyệt)
     const pendingLeaves = res.pendingLeaves || [];
     if (!pendingLeaves.length) {
       leaveList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Không có đơn nghỉ phép nào đang chờ duyệt.</p>`;
@@ -172,6 +196,7 @@ async function loadDashboardData() {
       `).join('');
     }
 
+    // 3. Calendar Lịch sự kiện
     dashCalState.events = res.calendarEvents || [];
     dashCalState.approvedLeaves = res.approvedLeaves || [];
     const now = new Date();
@@ -182,7 +207,7 @@ async function loadDashboardData() {
     payList.innerHTML = '<p class="text-sm text-rose-500 py-6 text-center">Không thể tải dữ liệu.</p>';
     leaveList.innerHTML = '<p class="text-sm text-rose-500 py-6 text-center">Không thể tải dữ liệu.</p>';
     calGrid.innerHTML = '<div class="col-span-7 text-sm text-rose-500 py-6 text-center">Không thể tải lịch sự kiện.</div>';
-    showToast('Không thể tải dữ liệu Dashboard.', 'error');
+    showToast('Không thể tải dữ liệu Trang cá nhân.', 'error');
   }
 }
 

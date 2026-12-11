@@ -128,7 +128,7 @@ async function loadLeavesPage(page = 1) {
     document.getElementById('leave-pending-count').textContent = res.pendingCount;
     document.getElementById('leave-quota-pending-days').textContent = `${res.pendingTotalDays ?? res.quota.choDuyet} ngày`;
 
-    // 2. Render Lịch 12 tháng (Đã nghỉ, Chờ duyệt, Nghỉ lễ)
+    // 2. Render Lịch 12 tháng
     document.getElementById('leave-cal-year-label').textContent = res.calendarYear;
     const nowMonth = new Date().getMonth() + 1;
     let calHtml = '';
@@ -227,6 +227,67 @@ function clearLeaveSearch() {
   leaveState.searchQuery = '';
   document.getElementById('btn-clear-leave-search').classList.add('hidden');
   loadLeavesPage(1);
+}
+
+/* ---------- POPUP LỊCH SỬ BIẾN ĐỘNG QUỸ PHÉP NĂM ---------- */
+async function openLeaveLogsModal() {
+  const modal = document.getElementById('leave-logs-modal');
+  const tbody = document.getElementById('lv-logs-table-body');
+  document.getElementById('lv-logs-year-label').textContent = currentYearVN;
+
+  tbody.innerHTML = `<tr><td colspan="6">${renderProgressLoader('Đang tải lịch sử biến động phép năm...')}</td></tr>`;
+  modal.classList.remove('hidden');
+
+  try {
+    const res = await callAPI('getLeaveQuotaLogs');
+    if (!res.success) {
+      tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-rose-500">${res.message || 'Không thể tải dữ liệu.'}</td></tr>`;
+      return;
+    }
+
+    document.getElementById('lv-logs-year-label').textContent = res.year || currentYearVN;
+    const logs = res.logs || [];
+
+    if (!logs.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-slate-400">Chưa có lịch sử biến động phép năm nào trong năm nay.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = logs.map(item => {
+      const loai = String(item.LoaiBienDong || '').trim();
+      const isDeduct = /^trừ/i.test(loai);
+      const isAdd = /^cộng/i.test(loai);
+      const absDays = Math.abs(Number(item.SoNgayBienDong) || 0);
+
+      let rowCls = 'hover:bg-slate-50 text-slate-700';
+      let daysText = `${absDays} ngày`;
+
+      if (isDeduct) {
+        rowCls = 'bg-rose-50/80 text-rose-700 hover:bg-rose-100/70';
+        daysText = `-${absDays} ngày`;
+      } else if (isAdd) {
+        rowCls = 'bg-emerald-50/80 text-emerald-700 hover:bg-emerald-100/70';
+        daysText = `+${absDays} ngày`;
+      }
+
+      return `
+        <tr class="${rowCls} transition">
+          <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${item.MaDonXinNghiPhep || '--'}</td>
+          <td class="py-3.5 px-4 font-extrabold whitespace-nowrap">${daysText}</td>
+          <td class="py-3.5 px-4 font-semibold">${loai || '--'}</td>
+          <td class="py-3.5 px-4">${item.DienGiai || '--'}</td>
+          <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${item.HoTen_NguoiThucHien || item.NguoiThucHien || '--'}</td>
+          <td class="py-3.5 px-4 text-xs whitespace-nowrap">${item.ThoiDiemThucHien || '--'}</td>
+        </tr>
+      `;
+    }).join('');
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-rose-500">Lỗi kết nối khi tải lịch sử biến động.</td></tr>';
+  }
+}
+
+function closeLeaveLogsModal() {
+  document.getElementById('leave-logs-modal').classList.add('hidden');
 }
 
 /* ---------- POPUP CHI TIẾT & HUỶ ĐƠN NGHỈ PHÉP ---------- */
@@ -635,7 +696,6 @@ function recalculateLeaveSelection() {
   const alertBox = document.getElementById('lv-validation-alert');
   let errMsg = '';
 
-  // Chặn chọn ngày nghỉ vắt qua 2 năm (áp dụng cho tất cả các loại phép)
   if (sISO && eISO) {
     const sYear = parseISOToDate(sISO).getFullYear();
     const eYear = parseISOToDate(eISO).getFullYear();
