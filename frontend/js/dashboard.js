@@ -19,6 +19,11 @@ const dashCalState = {
   approvedLeaves: []
 };
 
+function setTextById(id, value) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = value;
+}
+
 function enterApp(withTransition = false) {
   loadedPages.dashboard = false;
   loadedPages.profileDocs = false;
@@ -32,35 +37,40 @@ function enterApp(withTransition = false) {
   const authEl = document.getElementById('auth-section');
   const appEl = document.getElementById('app-section');
 
-  if (withTransition && !authEl.classList.contains('hidden')) {
-    appEl.classList.remove('hidden');
-    appEl.classList.add('app-enter-animate');
+  if (withTransition && authEl && !authEl.classList.contains('hidden')) {
+    if (appEl) {
+      appEl.classList.remove('hidden');
+      appEl.classList.add('app-enter-animate');
+    }
     authEl.classList.add('fixed', 'inset-0', 'z-50', 'auth-exit-animate');
 
     setTimeout(() => {
       authEl.classList.add('hidden');
       authEl.classList.remove('fixed', 'inset-0', 'z-50', 'auth-exit-animate');
-      appEl.classList.remove('app-enter-animate');
+      if (appEl) appEl.classList.remove('app-enter-animate');
     }, 900);
   } else {
-    authEl.classList.add('hidden');
-    authEl.classList.remove('fixed', 'inset-0', 'z-50', 'auth-exit-animate');
-    appEl.classList.remove('hidden', 'app-enter-animate');
+    if (authEl) {
+      authEl.classList.add('hidden');
+      authEl.classList.remove('fixed', 'inset-0', 'z-50', 'auth-exit-animate');
+    }
+    if (appEl) appEl.classList.remove('hidden', 'app-enter-animate');
   }
 
-  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.HoTenNhanVien)}&background=0284c7&color=fff&size=128`;
+  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.HoTenNhanVien || 'U')}&background=0284c7&color=fff&size=128`;
   const avatarEl = document.getElementById('user-avatar');
-  avatarEl.src = currentUser.HinhAnhDaiDien || fallbackAvatar;
-  avatarEl.onerror = () => { avatarEl.src = fallbackAvatar; };
+  if (avatarEl) {
+    avatarEl.src = sanitizeImageUrl(currentUser.HinhAnhDaiDien) || fallbackAvatar;
+    avatarEl.onerror = () => { avatarEl.src = fallbackAvatar; };
+  }
 
-  document.getElementById('header-user-name').textContent = currentUser.HoTenNhanVien;
-  document.getElementById('user-fullname').textContent = currentUser.HoTenNhanVien;
-  document.getElementById('user-status').textContent = currentUser.TrangThaiHoatDong;
-  document.getElementById('user-email').textContent = currentUser.Email;
-  document.getElementById('user-gender').textContent = currentUser.GioiTinh || '--';
-  document.getElementById('user-dob').textContent = currentUser.NgaySinh || '--';
+  setTextById('header-user-name', currentUser.HoTenNhanVien);
+  setTextById('user-fullname', currentUser.HoTenNhanVien);
+  setTextById('user-status', currentUser.TrangThaiHoatDong);
+  setTextById('user-email', currentUser.Email);
+  setTextById('user-gender', currentUser.GioiTinh || '--');
+  setTextById('user-dob', currentUser.NgaySinh || '--');
 
-  // Phân quyền hiển thị nhóm Dự án và Phê duyệt nghỉ phép (NhomQuyen_CapQuanLy = TRUE)
   const isManager = Boolean(currentUser.roles && currentUser.roles.quanLy);
   const navApproval = document.getElementById('nav-leave-approvals');
   if (navApproval) navApproval.classList.toggle('hidden', !isManager);
@@ -134,8 +144,10 @@ function enterApp(withTransition = false) {
 }
 
 function toggleSidebar(open) {
-  document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
-  document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  if (sidebar) sidebar.classList.toggle('-translate-x-full', !open);
+  if (backdrop) backdrop.classList.toggle('hidden', !open);
 }
 
 function navigateTo(page, forceReload = false) {
@@ -162,7 +174,7 @@ function navigateTo(page, forceReload = false) {
     'notifications': 'Thông báo',
     'change-password': 'Đổi mật khẩu'
   };
-  document.getElementById('page-title').textContent = titles[page] || 'Trang cá nhân';
+  setTextById('page-title', titles[page] || 'Trang cá nhân');
 
   ['dashboard', 'project-progress', 'project-docs', 'payments', 'contracts', 'leaves', 'leave-approvals', 'notifications', 'change-password'].forEach(p => {
     const el = document.getElementById(`page-${p}`);
@@ -229,6 +241,7 @@ async function loadDashboardData() {
   const payList = document.getElementById('dashboard-payments-list');
   const leaveList = document.getElementById('dashboard-leaves-list');
   const calGrid = document.getElementById('dashboard-calendar-grid');
+  if (!payList || !leaveList || !calGrid) return;
 
   payList.innerHTML = renderProgressLoader('Đang tải yêu cầu thanh toán...');
   leaveList.innerHTML = renderProgressLoader('Đang tải đơn nghỉ phép...');
@@ -240,33 +253,31 @@ async function loadDashboardData() {
 
     loadedPages.dashboard = true;
 
-    // 1. Box Yêu cầu thanh toán của tôi
     if (!res.pendingPayments.length) {
       payList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Bạn chưa có yêu cầu thanh toán nào đang chờ xử lý.</p>`;
     } else {
       payList.innerHTML = res.pendingPayments.slice(0, 6).map(item => `
         <div onclick="navigateTo('payments')" class="py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-sky-50/60 px-2 -mx-2 rounded-xl transition">
           <div>
-            <div class="font-bold text-slate-800 text-sm">${formatCurrency(item.SoTienYeuCau)}</div>
-            <div class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${item.NgayYeuCau}</div>
+            <div class="font-bold text-slate-800 text-sm">${escapeHTML(formatCurrency(item.SoTienYeuCau))}</div>
+            <div class="text-xs text-slate-500 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${escapeHTML(item.NgayYeuCau)}</div>
           </div>
           ${getStatusBadge(item.TrangThaiYeuCau)}
         </div>
       `).join('');
     }
 
-    // 2. Box Danh sách đơn nghỉ phép (Chờ duyệt)
     const pendingLeaves = res.pendingLeaves || [];
     if (!pendingLeaves.length) {
       leaveList.innerHTML = `<p class="text-sm text-slate-400 py-8 text-center">Không có đơn nghỉ phép nào đang chờ duyệt.</p>`;
     } else {
       leaveList.innerHTML = pendingLeaves.map(lv => `
-        <div onclick="openLeaveDetailByCode('${lv.MaDonXinNghiPhep}')"
+        <div data-leave-code="${escapeAttr(lv.MaDonXinNghiPhep)}" onclick="openLeaveDetailByCode(this.dataset.leaveCode)"
           class="py-3.5 flex items-center justify-between gap-3 cursor-pointer hover:bg-sky-50/60 px-2 -mx-2 rounded-xl transition">
           <div class="min-w-0">
-            <div class="font-bold text-slate-800 text-sm truncate">${lv.TenLoaiPhep}</div>
+            <div class="font-bold text-slate-800 text-sm truncate">${escapeHTML(lv.TenLoaiPhep)}</div>
             <div class="text-xs text-slate-500 mt-0.5">
-              <i class="fa-regular fa-calendar-days mr-1 text-sky-500"></i>${lv.NgayBatDauNghi} - ${lv.NgayKetThucNghi}
+              <i class="fa-regular fa-calendar-days mr-1 text-sky-500"></i>${escapeHTML(lv.NgayBatDauNghi)} - ${escapeHTML(lv.NgayKetThucNghi)}
             </div>
           </div>
           <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 shrink-0">Chờ duyệt</span>
@@ -274,7 +285,6 @@ async function loadDashboardData() {
       `).join('');
     }
 
-    // 3. Calendar Lịch sự kiện
     dashCalState.events = res.calendarEvents || [];
     dashCalState.approvedLeaves = res.approvedLeaves || [];
     const now = new Date();
@@ -313,7 +323,10 @@ function changeDashboardCalMonth(delta) {
 function renderDashboardCalendar() {
   const y = dashCalState.year;
   const m = dashCalState.month;
-  document.getElementById('dash-cal-month-label').textContent = `Tháng ${m + 1} / ${y}`;
+  setTextById('dash-cal-month-label', `Tháng ${m + 1} / ${y}`);
+
+  const gridEl = document.getElementById('dashboard-calendar-grid');
+  if (!gridEl) return;
 
   const today = new Date();
   const todayISO = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -341,7 +354,7 @@ function renderDashboardCalendar() {
 
     const badges = [];
     dayEvents.forEach((ev, idx) => {
-      const loai = ev.LoaiSuKien.toLowerCase();
+      const loai = String(ev.LoaiSuKien || '').toLowerCase();
       let c = 'bg-amber-100 text-amber-800';
       if (loai.includes('lễ')) c = 'bg-rose-100 text-rose-700';
       else if (loai.includes('kỷ niệm')) c = 'bg-blue-100 text-blue-700';
@@ -349,7 +362,7 @@ function renderDashboardCalendar() {
       badges.push(`
         <button type="button" onclick="openDashEventModal('event', '${iso}', ${idx})"
           class="w-full text-left text-[10px] font-bold px-1.5 py-0.5 rounded truncate ${c} hover:opacity-80 transition">
-          ${ev.TenSuKienCongTy}
+          ${escapeHTML(ev.TenSuKienCongTy)}
         </button>
       `);
     });
@@ -358,7 +371,7 @@ function renderDashboardCalendar() {
       badges.push(`
         <button type="button" onclick="openDashEventModal('leave', '${iso}', ${idx})"
           class="w-full text-left text-[10px] font-bold px-1.5 py-0.5 rounded truncate bg-emerald-100 text-emerald-700 hover:opacity-80 transition">
-          Nghỉ phép: ${lv.TenLoaiPhep}
+          Nghỉ phép: ${escapeHTML(lv.TenLoaiPhep)}
         </button>
       `);
     });
@@ -371,12 +384,13 @@ function renderDashboardCalendar() {
     `;
   }
 
-  document.getElementById('dashboard-calendar-grid').innerHTML = html;
+  gridEl.innerHTML = html;
 }
 
 function openDashEventModal(type, iso, idx) {
   const titleEl = document.getElementById('dash-ev-title');
   const bodyEl = document.getElementById('dash-ev-body');
+  if (!titleEl || !bodyEl) return;
 
   if (type === 'event') {
     const ev = dashCalState.events.filter(e => e.dateISO === iso)[idx];
@@ -384,10 +398,10 @@ function openDashEventModal(type, iso, idx) {
     titleEl.textContent = ev.TenSuKienCongTy;
     bodyEl.innerHTML = `
       <div class="flex items-center justify-between text-xs pb-3 border-b border-slate-100">
-        <span class="font-semibold text-slate-500"><i class="fa-regular fa-calendar mr-1.5 text-sky-500"></i>${ev.NgaySuKien}</span>
-        <span class="px-2.5 py-0.5 rounded-full font-bold bg-sky-100 text-sky-700">${ev.LoaiSuKien}</span>
+        <span class="font-semibold text-slate-500"><i class="fa-regular fa-calendar mr-1.5 text-sky-500"></i>${escapeHTML(ev.NgaySuKien)}</span>
+        <span class="px-2.5 py-0.5 rounded-full font-bold bg-sky-100 text-sky-700">${escapeHTML(ev.LoaiSuKien)}</span>
       </div>
-      <p class="text-sm text-slate-700 leading-relaxed pt-3 whitespace-pre-line">${ev.NoiDungSuKien || 'Không có mô tả chi tiết.'}</p>
+      <p class="text-sm text-slate-700 leading-relaxed pt-3 whitespace-pre-line">${escapeHTML(ev.NoiDungSuKien || 'Không có mô tả chi tiết.')}</p>
     `;
   } else {
     const lv = dashCalState.approvedLeaves.filter(l => iso >= l.startISO && iso <= l.endISO)[idx];
@@ -397,11 +411,11 @@ function openDashEventModal(type, iso, idx) {
       <div class="space-y-3 text-sm">
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
           <div class="text-xs text-emerald-700 font-semibold">Loại phép</div>
-          <div class="font-extrabold text-emerald-900 mt-0.5">${lv.MaDanhMucPhep} (${lv.TenLoaiPhep})</div>
+          <div class="font-extrabold text-emerald-900 mt-0.5">${escapeHTML(lv.MaDanhMucPhep)} (${escapeHTML(lv.TenLoaiPhep)})</div>
         </div>
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
           <div class="text-xs text-slate-500 font-semibold">Thời gian nghỉ</div>
-          <div class="font-bold text-slate-800 mt-0.5">${lv.NgayBatDauNghi} - ${lv.NgayKetThucNghi}</div>
+          <div class="font-bold text-slate-800 mt-0.5">${escapeHTML(lv.NgayBatDauNghi)} - ${escapeHTML(lv.NgayKetThucNghi)}</div>
         </div>
       </div>
     `;
@@ -411,7 +425,8 @@ function openDashEventModal(type, iso, idx) {
 }
 
 function closeDashEventModal() {
-  document.getElementById('dash-event-modal').classList.add('hidden');
+  const modal = document.getElementById('dash-event-modal');
+  if (modal) modal.classList.add('hidden');
 }
 
 /* ==================== CẬP NHẬT & CROP ẢNH ĐẠI DIỆN ==================== */
@@ -419,6 +434,7 @@ let avatarCropper = null;
 
 function triggerAvatarUpload() {
   const input = document.getElementById('avatar-file-input');
+  if (!input) return;
   input.value = '';
   input.click();
 }
@@ -437,6 +453,7 @@ function onAvatarFileSelected(event) {
   const reader = new FileReader();
   reader.onload = (e) => {
     const imgEl = document.getElementById('avatar-crop-image');
+    if (!imgEl) return;
     imgEl.src = e.target.result;
     document.getElementById('avatar-crop-modal').classList.remove('hidden');
 
@@ -470,7 +487,8 @@ function closeAvatarCropModal() {
     avatarCropper.destroy();
     avatarCropper = null;
   }
-  document.getElementById('avatar-crop-modal').classList.add('hidden');
+  const modal = document.getElementById('avatar-crop-modal');
+  if (modal) modal.classList.add('hidden');
 }
 
 async function saveCroppedAvatar() {
@@ -499,7 +517,8 @@ async function saveCroppedAvatar() {
 
     if (!res.success) return showToast(res.message, 'error');
 
-    document.getElementById('user-avatar').src = dataUrl;
+    const avatarEl = document.getElementById('user-avatar');
+    if (avatarEl) avatarEl.src = dataUrl;
     currentUser.HinhAnhDaiDien = res.avatarUrl;
 
     try {

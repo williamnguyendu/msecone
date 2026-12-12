@@ -5,7 +5,7 @@ const projectProgressState = {
   expenses: [],
   docsMap: {},
   selectedProject: null,
-  activeTab: 'income', // 'income' | 'expense'
+  activeTab: 'income',
   currentTimelineItems: [],
   selectedHoSo: null
 };
@@ -51,6 +51,10 @@ function buildCompactProgressBarHTML(type, proj) {
   const paidTextCls = isIncome ? 'text-emerald-700' : 'text-rose-700';
   const paidDotCls = isIncome ? 'bg-emerald-500' : 'bg-rose-500';
 
+  const totalText = escapeHTML(formatCurrency(m.total));
+  const paidText = escapeHTML(formatCurrency(m.paid));
+  const pendingText = escapeHTML(formatCurrency(m.pending));
+
   return `
     <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -58,23 +62,22 @@ function buildCompactProgressBarHTML(type, proj) {
           <i class="fa-solid ${isIncome ? 'fa-circle-arrow-up text-emerald-600' : 'fa-circle-arrow-down text-rose-600'}"></i>
           ${title}
         </span>
-        <span class="text-slate-500">Tổng: <strong class="text-slate-800">${formatCurrency(m.total)}</strong></span>
+        <span class="text-slate-500">Tổng: <strong class="text-slate-800">${totalText}</strong></span>
       </div>
 
-      <!-- Thanh trượt có hiệu ứng ánh sáng chạy -->
       <div class="w-full h-3.5 rounded-full bg-slate-200/80 overflow-hidden flex shadow-inner">
-        ${m.paidWidth > 0 ? `<div class="h-full ${paidBarCls} progress-shimmer-bar transition-all duration-500" style="width:${m.paidWidth}%" title="${paidLabel}: ${formatCurrency(m.paid)} (${m.paidPct}%)"></div>` : ''}
-        ${m.pendingWidth > 0 ? `<div class="h-full bg-gradient-to-r from-amber-400 to-yellow-400 progress-shimmer-bar transition-all duration-500" style="width:${m.pendingWidth}%" title="${pendingLabel}: ${formatCurrency(m.pending)} (${m.pendingPct}%)"></div>` : ''}
+        ${m.paidWidth > 0 ? `<div class="h-full ${paidBarCls} progress-shimmer-bar transition-all duration-500" style="width:${m.paidWidth}%" title="${escapeAttr(paidLabel + ': ' + formatCurrency(m.paid) + ' (' + m.paidPct + '%)')}"></div>` : ''}
+        ${m.pendingWidth > 0 ? `<div class="h-full bg-gradient-to-r from-amber-400 to-yellow-400 progress-shimmer-bar transition-all duration-500" style="width:${m.pendingWidth}%" title="${escapeAttr(pendingLabel + ': ' + formatCurrency(m.pending) + ' (' + m.pendingPct + '%)')}"></div>` : ''}
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <span class="inline-flex items-center gap-1.5 ${paidTextCls} font-bold">
           <span class="w-2 h-2 rounded-full ${paidDotCls}"></span>
-          ${paidLabel}: ${formatCurrency(m.paid)} (${m.paidPct}%)
+          ${paidLabel}: ${paidText} (${m.paidPct}%)
         </span>
         <span class="inline-flex items-center gap-1.5 text-amber-700 font-bold">
           <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          ${pendingLabel}: ${formatCurrency(m.pending)} (${m.pendingPct}%)
+          ${pendingLabel}: ${pendingText} (${m.pendingPct}%)
         </span>
       </div>
     </div>
@@ -90,7 +93,7 @@ async function loadProjectProgressPage(forceReload = false) {
   try {
     const res = await callAPI('getProjectProgressInit');
     if (!res.success) {
-      grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-rose-500">${res.message || 'Không có quyền truy cập.'}</div>`;
+      grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-rose-500">${escapeHTML(res.message || 'Không có quyền truy cập.')}</div>`;
       return showToast(res.message || 'Lỗi tải dữ liệu tiến độ dự án.', 'error');
     }
 
@@ -146,16 +149,16 @@ function renderProgressProjectCards() {
   }
 
   grid.innerHTML = list.map(proj => `
-    <div onclick="openProgressProjectDetail('${proj.MaDuAn.replace(/'/g, "\\'")}')"
+    <div data-project-id="${escapeAttr(proj.MaDuAn)}" onclick="openProgressProjectDetail(this.dataset.projectId)"
       class="group bg-white rounded-2xl border border-slate-200/80 hover:border-sky-400 p-5 shadow-sm hover:shadow-lg hover:shadow-sky-500/10 cursor-pointer transition flex flex-col justify-between gap-4">
       <div class="space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-100">${proj.MaDuAn}</span>
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-100">${escapeHTML(proj.MaDuAn)}</span>
           ${getProjectStatusBadge(proj.TrangThai)}
         </div>
         <div>
-          <h4 class="font-extrabold text-slate-800 group-hover:text-sky-700 text-base leading-snug transition">${proj.TenDuAn}</h4>
-          ${proj.MoTa ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${proj.MoTa}</p>` : ''}
+          <h4 class="font-extrabold text-slate-800 group-hover:text-sky-700 text-base leading-snug transition">${escapeHTML(proj.TenDuAn)}</h4>
+          ${proj.MoTa ? `<p class="text-xs text-slate-500 mt-1 line-clamp-2">${escapeHTML(proj.MoTa)}</p>` : ''}
         </div>
 
         <div class="space-y-2.5 pt-1">
@@ -173,7 +176,7 @@ function renderProgressProjectCards() {
   `).join('');
 }
 
-/* ==================== CHI TIẾT TIẾN ĐỘ DỰ ÁN (2 TAB: TIẾN ĐỘ THU & TIẾN ĐỘ CHI) ==================== */
+/* ==================== CHI TIẾT TIẾN ĐỘ DỰ ÁN ==================== */
 function backToProgressProjectList() {
   projectProgressState.selectedProject = null;
   showProgressPageView('projects');
@@ -258,7 +261,6 @@ function renderLargeProgressSummaryBox() {
         </div>
       </div>
 
-      <!-- Thanh tiến độ cỡ lớn có hiệu ứng ánh sáng chạy -->
       <div class="w-full h-7 rounded-2xl bg-slate-100 border border-slate-200/80 overflow-hidden flex shadow-inner">
         ${m.paidWidth > 0 ? `
           <div class="h-full ${paidBarCls} progress-shimmer-bar flex items-center justify-center text-white text-xs font-extrabold transition-all duration-500"
@@ -274,29 +276,28 @@ function renderLargeProgressSummaryBox() {
         ` : ''}
       </div>
 
-      <!-- 4 Thẻ chỉ số lớn -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
           <div class="text-xs font-semibold text-slate-500">${totalLabel}</div>
-          <div class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1">${formatCurrency(m.total)}</div>
+          <div class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1">${escapeHTML(formatCurrency(m.total))}</div>
           <div class="text-[11px] font-bold text-slate-400 mt-0.5">100% kế hoạch</div>
         </div>
 
         <div class="p-4 rounded-2xl border ${paidCardCls}">
           <div class="text-xs font-semibold opacity-80">${paidLabel}</div>
-          <div class="text-lg sm:text-xl font-extrabold ${paidAmtCls} mt-1">${formatCurrency(m.paid)}</div>
+          <div class="text-lg sm:text-xl font-extrabold ${paidAmtCls} mt-1">${escapeHTML(formatCurrency(m.paid))}</div>
           <div class="text-[11px] font-extrabold ${paidAmtCls} mt-0.5">${m.paidPct}% tổng giá trị</div>
         </div>
 
         <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-amber-950">
           <div class="text-xs font-semibold text-amber-800">${pendingLabel}</div>
-          <div class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1">${formatCurrency(m.pending)}</div>
+          <div class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1">${escapeHTML(formatCurrency(m.pending))}</div>
           <div class="text-[11px] font-extrabold text-amber-700 mt-0.5">${m.pendingPct}% tổng giá trị</div>
         </div>
 
         <div class="p-4 rounded-2xl bg-sky-50/60 border border-sky-200/70">
           <div class="text-xs font-semibold text-sky-700">${remainLabel}</div>
-          <div class="text-lg sm:text-xl font-extrabold text-sky-800 mt-1">${formatCurrency(m.remaining)}</div>
+          <div class="text-lg sm:text-xl font-extrabold text-sky-800 mt-1">${escapeHTML(formatCurrency(m.remaining))}</div>
           <div class="text-[11px] font-bold text-sky-600 mt-0.5">${m.remainingPct}% còn lại</div>
         </div>
       </div>
@@ -365,26 +366,27 @@ function renderProgressTimeline() {
             <div class="flex items-center gap-2.5">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-100 text-sky-700 text-xs font-extrabold">
                 <i class="fa-regular fa-calendar-days"></i>
-                ${dateStr || 'Chưa cập nhật ngày'}
+                ${escapeHTML(dateStr || 'Chưa cập nhật ngày')}
               </span>
-              <span class="text-xs font-semibold text-slate-400">${isIncome ? item.MaDoanhThuThucThu : item.MaChiPhiThucChi}</span>
+              <span class="text-xs font-semibold text-slate-400">${escapeHTML(isIncome ? item.MaDoanhThuThucThu : item.MaChiPhiThucChi)}</span>
             </div>
-            <span class="text-xs font-bold px-3 py-1 rounded-full self-start sm:self-auto ${statusBadgeCls}">${status}</span>
+            <span class="text-xs font-bold px-3 py-1 rounded-full self-start sm:self-auto ${statusBadgeCls}">${escapeHTML(status)}</span>
           </div>
 
           <div class="pt-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <div class="text-[11px] font-semibold uppercase text-slate-400">${isIncome ? 'Số tiền thực thu' : 'Số tiền thực chi'}</div>
-              <div class="text-xl sm:text-2xl font-extrabold ${amountCls} mt-0.5">${formatCurrency(amount)}</div>
+              <div class="text-xl sm:text-2xl font-extrabold ${amountCls} mt-0.5">${escapeHTML(formatCurrency(amount))}</div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs">
               ${hoSoCode ? `
-                <button type="button" onclick="event.stopPropagation(); openProgressHoSoModal('${hoSoCode.replace(/'/g, "\\'")}')"
+                <button type="button" data-hoso-code="${escapeAttr(hoSoCode)}"
+                  onclick="event.stopPropagation(); openProgressHoSoModal(this.dataset.hosoCode)"
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold transition"
                   title="Bấm để xem chi tiết hồ sơ dự án">
                   <i class="fa-solid fa-folder-open"></i>
-                  <span>HS: ${hoSoDisplay}</span>
+                  <span>HS: ${escapeHTML(hoSoDisplay)}</span>
                 </button>
               ` : `
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 font-semibold">
@@ -394,7 +396,7 @@ function renderProgressTimeline() {
 
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold">
                 <i class="fa-solid fa-receipt text-slate-400"></i>
-                <span>${invoiceLabel}: <strong>${invoiceCode || '--'}${item.MaSoHoaDon ? ' (' + item.MaSoHoaDon + ')' : ''}</strong></span>
+                <span>${invoiceLabel}: <strong>${escapeHTML(invoiceCode || '--')}${item.MaSoHoaDon ? ' (' + escapeHTML(item.MaSoHoaDon) + ')' : ''}</strong></span>
               </span>
             </div>
           </div>
@@ -432,7 +434,7 @@ function openProgressItemModal(idx) {
     ? (isIncome ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700')
     : 'bg-amber-100 text-amber-800';
   document.getElementById('ppi-status-badge').innerHTML =
-    `<span class="text-xs font-bold px-3 py-1 rounded-full ${badgeCls}">${status}</span>`;
+    `<span class="text-xs font-bold px-3 py-1 rounded-full ${badgeCls}">${escapeHTML(status)}</span>`;
 
   document.getElementById('ppi-project-name').textContent = `${item.TenDuAn} (${item.MaDuAn})`;
   document.getElementById('ppi-date-label').textContent = isIncome ? 'Ngày thu tiền' : 'Ngày chi tiền';
@@ -440,21 +442,24 @@ function openProgressItemModal(idx) {
 
   document.getElementById('ppi-invoice-label').textContent = isIncome ? 'Mã hoá đơn bán ra' : 'Mã hoá đơn mua vào';
   const invoiceText = invoiceCode ? `${invoiceCode}${item.MaSoHoaDon ? ' - Số HĐ: ' + item.MaSoHoaDon : ''}` : 'Không có';
-  document.getElementById('ppi-invoice-value').innerHTML = item.FileHoaDon
+  const safeInvUrl = sanitizeUrl(item.FileHoaDon);
+  document.getElementById('ppi-invoice-value').innerHTML = item.FileHoaDon && safeInvUrl !== '#'
     ? `<div class="flex items-center justify-between gap-2">
-         <span>${invoiceText}</span>
-         <button type="button" onclick="openFilePreview('${item.FileHoaDon.replace(/'/g, "\\'")}', 'Hoá đơn ${invoiceCode}')"
+         <span>${escapeHTML(invoiceText)}</span>
+         <button type="button" data-url="${escapeAttr(safeInvUrl)}" data-title="${escapeAttr('Hoá đơn ' + invoiceCode)}"
+           onclick="openFilePreview(this.dataset.url, this.dataset.title)"
            class="text-xs text-sky-600 hover:underline shrink-0"><i class="fa-regular fa-eye mr-1"></i>Xem HĐ</button>
        </div>`
-    : invoiceText;
+    : escapeHTML(invoiceText);
 
   const hoSoWrap = document.getElementById('ppi-hoso-wrap');
   if (item.MaHoSoDuAn) {
     hoSoWrap.innerHTML = `
-      <button type="button" onclick="openProgressHoSoModal('${item.MaHoSoDuAn.replace(/'/g, "\\'")}')"
+      <button type="button" data-hoso-code="${escapeAttr(item.MaHoSoDuAn)}"
+        onclick="openProgressHoSoModal(this.dataset.hosoCode)"
         class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
         <i class="fa-solid fa-folder-open"></i>
-        <span>${item.MaHoSoDuAn}${item.MaSoHoSo ? ' (' + item.MaSoHoSo + ')' : ''}</span>
+        <span>${escapeHTML(item.MaHoSoDuAn)}${item.MaSoHoSo ? ' (' + escapeHTML(item.MaSoHoSo) + ')' : ''}</span>
         <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
       </button>
     `;
@@ -491,7 +496,7 @@ function openProgressHoSoModal(maHoSoDuAn) {
   document.getElementById('pph-khdt-code').textContent = doc.MaKhachHangDoiTac ? `Mã: ${doc.MaKhachHangDoiTac}` : '';
   document.getElementById('pph-ngay-ky').textContent = doc.NgayKy || '--';
 
-  const expMeta = getProjectDocExpiryMeta(doc.NgayHetHieuLucISO, doc.NgayHetHieuLuc);
+  const expMeta = getProjectDocExpiryMeta(doc.NgayHetHieuLucISO);
   document.getElementById('pph-expiry-box').className = `p-3 rounded-xl border ${
     expMeta.status === 'expired'
       ? 'border-rose-300 bg-rose-50 text-rose-900'
@@ -503,7 +508,8 @@ function openProgressHoSoModal(maHoSoDuAn) {
   document.getElementById('pph-mo-ta').textContent = doc.MoTaHoSoDuAn || 'Không có mô tả.';
   document.getElementById('pph-ghi-chu').textContent = doc.GhiChu || 'Không có ghi chú.';
 
-  const hasScan = Boolean(doc.FileScanHoSoDuAn);
+  const safeScanUrl = sanitizeUrl(doc.FileScanHoSoDuAn);
+  const hasScan = safeScanUrl !== '#';
   document.getElementById('pph-scan-status').textContent = hasScan ? 'Đã đính kèm' : 'Chưa có file';
   document.getElementById('pph-scan-actions').innerHTML = hasScan
     ? `
@@ -518,7 +524,8 @@ function openProgressHoSoModal(maHoSoDuAn) {
     `
     : '<span class="text-xs text-slate-400 italic">Chưa tải lên file scan hồ sơ.</span>';
 
-  const hasSoft = Boolean(doc.FileMemHoSoDuAn);
+  const safeSoftUrl = sanitizeUrl(doc.FileMemHoSoDuAn);
+  const hasSoft = safeSoftUrl !== '#';
   document.getElementById('pph-soft-status').textContent = hasSoft ? 'Có liên kết' : 'Chưa có link';
   document.getElementById('pph-soft-actions').innerHTML = hasSoft
     ? `
@@ -526,7 +533,7 @@ function openProgressHoSoModal(maHoSoDuAn) {
         class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-sky-50 hover:text-sky-700 text-slate-700 text-xs font-bold transition">
         <i class="fa-regular fa-eye mr-1"></i>Xem trước bản mềm
       </button>
-      <a href="${doc.FileMemHoSoDuAn}" target="_blank" rel="noopener"
+      <a href="${escapeAttr(safeSoftUrl)}" target="_blank" rel="noopener noreferrer"
         class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
         <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở tab mới
       </a>
@@ -552,33 +559,37 @@ function switchProgressHoSoPreview(mode) {
   const btnScan = document.getElementById('btn-pph-preview-scan');
   const btnSoft = document.getElementById('btn-pph-preview-soft');
 
-  const isScan = mode === 'scan' && doc.FileScanHoSoDuAn;
-  const isSoft = mode === 'soft' && doc.FileMemHoSoDuAn;
+  const safeScanEmbed = buildEmbedPreviewUrl(doc.FileScanHoSoDuAn);
+  const safeSoftUrl = sanitizeUrl(doc.FileMemHoSoDuAn);
+  const safeSoftEmbed = buildEmbedPreviewUrl(doc.FileMemHoSoDuAn);
+
+  const isScan = mode === 'scan' && Boolean(safeScanEmbed);
+  const isSoft = mode === 'soft' && Boolean(safeSoftEmbed);
 
   btnScan.className = isScan
     ? 'px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold transition'
     : 'px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-sky-50 text-xs font-bold transition';
-  btnScan.classList.toggle('hidden', !doc.FileScanHoSoDuAn);
+  btnScan.classList.toggle('hidden', !safeScanEmbed);
 
   btnSoft.className = isSoft
     ? 'px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold transition'
     : 'px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-sky-50 text-xs font-bold transition';
-  btnSoft.classList.toggle('hidden', !doc.FileMemHoSoDuAn);
+  btnSoft.classList.toggle('hidden', !safeSoftEmbed);
 
   if (isScan) {
     document.getElementById('pph-preview-title').textContent = 'Xem trước File scan hồ sơ';
     document.getElementById('pph-preview-subtitle').textContent = `${doc.MaSoHoSo || doc.MaHoSoDuAn} • Bản scan`;
-    iframe.src = buildEmbedPreviewUrl(doc.FileScanHoSoDuAn);
+    iframe.src = safeScanEmbed;
     iframe.classList.remove('hidden');
     emptyEl.classList.add('hidden');
     openTabEl.classList.add('hidden');
   } else if (isSoft) {
     document.getElementById('pph-preview-title').textContent = 'Xem trước Bản mềm hồ sơ';
     document.getElementById('pph-preview-subtitle').textContent = `${doc.MaSoHoSo || doc.MaHoSoDuAn} • Bản mềm`;
-    iframe.src = buildEmbedPreviewUrl(doc.FileMemHoSoDuAn);
+    iframe.src = safeSoftEmbed;
     iframe.classList.remove('hidden');
     emptyEl.classList.add('hidden');
-    openTabEl.href = doc.FileMemHoSoDuAn;
+    openTabEl.href = safeSoftUrl;
     openTabEl.classList.remove('hidden');
   } else {
     document.getElementById('pph-preview-title').textContent = 'Khung xem trước tài liệu';
@@ -633,7 +644,8 @@ function initProjectProgressHandlers() {
       if (res.base64) {
         triggerBase64FileDownload(res.base64, res.mimeType, res.fileName);
       } else if (res.downloadUrl) {
-        window.open(res.downloadUrl, '_blank', 'noopener');
+        const safeDl = sanitizeUrl(res.downloadUrl);
+        if (safeDl !== '#') window.open(safeDl, '_blank', 'noopener,noreferrer');
       }
     } catch {
       showLoading(false);

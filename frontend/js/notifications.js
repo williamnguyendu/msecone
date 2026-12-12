@@ -39,13 +39,14 @@ function renderNotificationDropdown() {
   }
 
   listEl.innerHTML = notifState.latestFive.map(n => `
-    <div onclick="onClickNotification('${n.MaThongBao}', '${(n.LinkDieuHuong || '').replace(/'/g, "\\'")}', ${n.DaDoc})"
+    <div data-id="${escapeAttr(n.MaThongBao)}" data-link="${escapeAttr(n.LinkDieuHuong || '')}" data-read="${n.DaDoc ? '1' : '0'}"
+      onclick="onClickNotification(this.dataset.id, this.dataset.link, this.dataset.read === '1')"
       class="p-3.5 cursor-pointer hover:bg-sky-50/70 transition flex items-start gap-2.5 ${n.DaDoc ? 'bg-white' : 'bg-sky-50/40'}">
       <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.DaDoc ? 'bg-transparent' : 'bg-sky-500'}"></span>
       <div class="min-w-0 flex-1">
-        <div class="text-xs font-bold text-slate-800 truncate">${n.TieuDe}</div>
-        <div class="text-xs text-slate-600 mt-0.5 line-clamp-2 leading-relaxed">${n.NoiDung}</div>
-        <div class="text-[10px] text-slate-400 mt-1"><i class="fa-regular fa-clock mr-1"></i>${n.ThoiGianTao}</div>
+        <div class="text-xs font-bold text-slate-800 truncate">${escapeHTML(n.TieuDe)}</div>
+        <div class="text-xs text-slate-600 mt-0.5 line-clamp-2 leading-relaxed">${escapeHTML(n.NoiDung)}</div>
+        <div class="text-[10px] text-slate-400 mt-1"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(n.ThoiGianTao)}</div>
       </div>
     </div>
   `).join('');
@@ -72,7 +73,7 @@ async function onClickNotification(maTB, link, isRead) {
   }
 
   if (!link) return;
-  if (link.startsWith('?')) {
+  if (link.startsWith('?') && !link.startsWith('//')) {
     const params = new URLSearchParams(link);
     const page = params.get('page');
     const code = params.get('code');
@@ -85,11 +86,18 @@ async function onClickNotification(maTB, link, isRead) {
     } else if (page === 'payments') {
       navigateTo('payments');
       if (code) openPaymentDetailByCode(code);
+    } else if (page === 'project-docs') {
+      navigateTo('project-docs');
+    } else if (page === 'project-progress') {
+      navigateTo('project-progress');
     } else if (page) {
       navigateTo(page);
     }
   } else {
-    window.open(link, '_blank', 'noopener');
+    const safeUrl = sanitizeUrl(link, false);
+    if (safeUrl !== '#') {
+      window.open(safeUrl, '_blank', 'noopener,noreferrer');
+    }
   }
 }
 
@@ -134,15 +142,16 @@ async function loadNotificationsPage(page = 1) {
     }
 
     listEl.innerHTML = notifState.items.map(n => `
-      <div onclick="onClickNotification('${n.MaThongBao}', '${(n.LinkDieuHuong || '').replace(/'/g, "\\'")}', ${n.DaDoc})"
+      <div data-id="${escapeAttr(n.MaThongBao)}" data-link="${escapeAttr(n.LinkDieuHuong || '')}" data-read="${n.DaDoc ? '1' : '0'}"
+        onclick="onClickNotification(this.dataset.id, this.dataset.link, this.dataset.read === '1')"
         class="p-4 cursor-pointer hover:bg-sky-50/70 transition flex items-start gap-3 ${n.DaDoc ? 'bg-white' : 'bg-sky-50/40'}">
         <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${n.DaDoc ? 'bg-slate-200' : 'bg-sky-500 ring-4 ring-sky-100'}"></span>
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-sm font-bold text-slate-800">${n.TieuDe}</span>
-            <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${n.ThoiGianTao}</span>
+            <span class="text-sm font-bold text-slate-800">${escapeHTML(n.TieuDe)}</span>
+            <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(n.ThoiGianTao)}</span>
           </div>
-          <p class="text-sm text-slate-600 mt-1 leading-relaxed">${n.NoiDung}</p>
+          <p class="text-sm text-slate-600 mt-1 leading-relaxed">${escapeHTML(n.NoiDung)}</p>
         </div>
       </div>
     `).join('');

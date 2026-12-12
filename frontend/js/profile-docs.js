@@ -18,7 +18,7 @@ function getDriveThumbnailUrl(url) {
   if (!url) return '';
   const s = String(url);
   const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : s;
+  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w800` : sanitizeImageUrl(s);
 }
 
 function vnDateToInputISO(vnStr) {
@@ -45,24 +45,25 @@ function getDocExpiryInfo(vnDateStr) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const diffDays = Math.ceil((expDate.getTime() - today.getTime()) / 86400000);
+  const safeDateText = escapeHTML(vnDateStr);
 
   if (diffDays < 0) {
     return {
       state: 'expired',
-      badgeHtml: `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white animate-pulse"><i class="fa-solid fa-circle-exclamation mr-1"></i>Đã hết hạn (${vnDateStr})</span>`,
+      badgeHtml: `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white animate-pulse"><i class="fa-solid fa-circle-exclamation mr-1"></i>Đã hết hạn (${safeDateText})</span>`,
       cardClass: 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-200'
     };
   }
   if (diffDays <= 30) {
     return {
       state: 'expiring',
-      badgeHtml: `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300 animate-pulse"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Sắp hết hạn - còn ${diffDays} ngày (${vnDateStr})</span>`,
+      badgeHtml: `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300 animate-pulse"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Sắp hết hạn - còn ${diffDays} ngày (${safeDateText})</span>`,
       cardClass: 'border-rose-300 bg-rose-50/30 ring-2 ring-rose-100'
     };
   }
   return {
     state: 'valid',
-    badgeHtml: `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">HSD: ${vnDateStr}</span>`,
+    badgeHtml: `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">HSD: ${safeDateText}</span>`,
     cardClass: ''
   };
 }
@@ -75,7 +76,7 @@ function getDocStatusBadge(status) {
     'Cần cập nhật lại': 'bg-rose-100 text-rose-700'
   };
   const cls = map[status] || 'bg-slate-100 text-slate-600';
-  return `<span class="text-xs font-bold px-2.5 py-1 rounded-full ${cls}">${status || 'Chờ cập nhật'}</span>`;
+  return `<span class="text-xs font-bold px-2.5 py-1 rounded-full ${cls}">${escapeHTML(status || 'Chờ cập nhật')}</span>`;
 }
 
 function getDocTypeMeta(loai) {
@@ -97,7 +98,7 @@ async function loadPersonalDocsTab() {
   try {
     const res = await callAPI('getPersonalDocs');
     if (!res.success) {
-      otherList.innerHTML = `<div class="col-span-full py-8 text-center text-sm text-rose-500">${res.message || 'Không thể tải dữ liệu.'}</div>`;
+      otherList.innerHTML = `<div class="col-span-full py-8 text-center text-sm text-rose-500">${escapeHTML(res.message || 'Không thể tải dữ liệu.')}</div>`;
       return;
     }
 
@@ -152,7 +153,7 @@ function renderCccdBox() {
 
     if (fileUrl) {
       emptyEl.classList.add('hidden');
-      imgEl.src = getDriveThumbnailUrl(fileUrl);
+      imgEl.src = sanitizeImageUrl(getDriveThumbnailUrl(fileUrl));
       imgEl.classList.remove('hidden');
       changeBtn.classList.toggle('hidden', !canEdit);
     } else {
@@ -367,6 +368,7 @@ function renderOtherDocsList() {
     const isNotCccd = String(doc.LoaiGiayTo || '').trim().toLowerCase() !== 'căn cước công dân';
     const canEdit = ['Chờ phê duyệt', 'Chờ cập nhật', 'Cần cập nhật lại'].includes(doc.TrangThai);
     const canDelete = isNotCccd && (doc.TrangThai === 'Chờ phê duyệt' || doc.TrangThai === 'Chờ cập nhật');
+    const safeFileUrl = sanitizeUrl(doc.FileSo1);
 
     return `
       <div class="p-4 rounded-2xl border transition flex flex-col justify-between gap-3 ${expInfo.cardClass || 'border-slate-200/80 bg-slate-50/40 hover:bg-white'}">
@@ -376,8 +378,8 @@ function renderOtherDocsList() {
               <i class="${meta.icon}"></i>
             </div>
             <div class="min-w-0">
-              <div class="font-bold text-slate-800 text-sm truncate">${doc.LoaiGiayTo}</div>
-              <div class="text-xs text-slate-500 mt-0.5 line-clamp-2">${doc.MoTa || 'Không có mô tả chi tiết'}</div>
+              <div class="font-bold text-slate-800 text-sm truncate">${escapeHTML(doc.LoaiGiayTo)}</div>
+              <div class="text-xs text-slate-500 mt-0.5 line-clamp-2">${escapeHTML(doc.MoTa || 'Không có mô tả chi tiết')}</div>
             </div>
           </div>
           <div class="shrink-0">${getDocStatusBadge(doc.TrangThai)}</div>
@@ -385,14 +387,15 @@ function renderOtherDocsList() {
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
           ${expInfo.badgeHtml}
-          <span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${doc.NgayCapNhat || '--'}</span>
+          <span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(doc.NgayCapNhat || '--')}</span>
         </div>
 
-        ${doc.GhiChu ? `<div class="text-xs text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100"><i class="fa-solid fa-comment-dots mr-1"></i>${doc.GhiChu}</div>` : ''}
+        ${doc.GhiChu ? `<div class="text-xs text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100"><i class="fa-solid fa-comment-dots mr-1"></i>${escapeHTML(doc.GhiChu)}</div>` : ''}
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          ${doc.FileSo1 ? `
-            <button type="button" onclick="openFilePreview('${doc.FileSo1.replace(/'/g, "\\'")}', '${doc.LoaiGiayTo.replace(/'/g, "\\'")}')"
+          ${doc.FileSo1 && safeFileUrl !== '#' ? `
+            <button type="button" data-url="${escapeAttr(safeFileUrl)}" data-title="${escapeAttr(doc.LoaiGiayTo)}"
+              onclick="openFilePreview(this.dataset.url, this.dataset.title)"
               class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold transition">
               <i class="fa-regular fa-eye mr-1"></i>Xem file
             </button>
@@ -431,9 +434,10 @@ function renderDocTypeSuggestions(query = '') {
     listEl.innerHTML = matches.map(t => {
       const meta = getDocTypeMeta(t);
       return `
-        <li onclick="selectOtherDocType('${t}')" class="px-3.5 py-2.5 hover:bg-sky-50 cursor-pointer flex items-center gap-2.5 transition">
+        <li data-type="${escapeAttr(t)}" onclick="selectOtherDocType(this.dataset.type)"
+          class="px-3.5 py-2.5 hover:bg-sky-50 cursor-pointer flex items-center gap-2.5 transition">
           <i class="${meta.icon} text-sky-600 w-4 text-center"></i>
-          <span class="font-semibold text-slate-700">${t}</span>
+          <span class="font-semibold text-slate-700">${escapeHTML(t)}</span>
         </li>
       `;
     }).join('');
@@ -470,10 +474,13 @@ function openOtherDocModal(idx = null) {
     expInput.disabled = false;
   }
 
-  const hasExistingFile = Boolean(doc && doc.FileSo1);
+  const safeExistingUrl = doc && doc.FileSo1 ? sanitizeUrl(doc.FileSo1) : '#';
+  const hasExistingFile = safeExistingUrl !== '#';
   document.getElementById('doc-file-req-mark').classList.toggle('hidden', hasExistingFile);
   document.getElementById('doc-existing-file-badge').innerHTML = hasExistingFile
-    ? `<button type="button" onclick="openFilePreview('${doc.FileSo1.replace(/'/g, "\\'")}', '${doc.LoaiGiayTo.replace(/'/g, "\\'")}')" class="text-sky-600 font-semibold hover:underline"><i class="fa-regular fa-eye mr-1"></i>Xem file hiện tại</button>`
+    ? `<button type="button" data-url="${escapeAttr(safeExistingUrl)}" data-title="${escapeAttr(doc.LoaiGiayTo)}"
+        onclick="openFilePreview(this.dataset.url, this.dataset.title)"
+        class="text-sky-600 font-semibold hover:underline"><i class="fa-regular fa-eye mr-1"></i>Xem file hiện tại</button>`
     : '';
 
   document.getElementById('other-doc-modal').classList.remove('hidden');

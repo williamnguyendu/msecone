@@ -13,7 +13,7 @@ const projectDocsState = {
   allDocs: [],
   partnersMap: {},
   selectedProject: null,
-  activeTab: 'customer', // 'customer' (Bán ra) | 'partner' (Mua vào)
+  activeTab: 'customer',
   tabFilteredDocs: [],
   currentPage: 1,
   pageSize: 20,
@@ -36,7 +36,7 @@ async function loadProjectDocTypesFromTxt() {
   const selectEl = document.getElementById('pd-doc-type-filter');
   if (selectEl) {
     selectEl.innerHTML = '<option value="">Tất cả loại hồ sơ</option>' +
-      projectDocsState.docTypes.map(t => `<option value="${t}">${t}</option>`).join('');
+      projectDocsState.docTypes.map(t => `<option value="${escapeAttr(t)}">${escapeHTML(t)}</option>`).join('');
   }
 }
 
@@ -46,7 +46,7 @@ function getProjectStatusBadge(status) {
   const cls = isDone
     ? 'bg-emerald-100 text-emerald-700'
     : 'bg-sky-100 text-sky-700';
-  return `<span class="text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${cls}">${s || 'Đang thực hiện'}</span>`;
+  return `<span class="text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${cls}">${escapeHTML(s || 'Đang thực hiện')}</span>`;
 }
 
 function getProjectDocStatusBadge(status) {
@@ -55,10 +55,10 @@ function getProjectDocStatusBadge(status) {
   const cls = isSigned
     ? 'bg-emerald-100 text-emerald-700'
     : 'bg-amber-100 text-amber-700';
-  return `<span class="text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${cls}">${s || 'Đang soạn thảo'}</span>`;
+  return `<span class="text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${cls}">${escapeHTML(s || 'Đang soạn thảo')}</span>`;
 }
 
-function getProjectDocExpiryMeta(isoDate, vnDate) {
+function getProjectDocExpiryMeta(isoDate) {
   if (!isoDate) {
     return { status: 'none', rowClass: 'hover:bg-sky-50/60', badgeHtml: '' };
   }
@@ -90,11 +90,11 @@ function getProjectDocExpiryMeta(isoDate, vnDate) {
 }
 
 function buildEmbedPreviewUrl(rawUrl) {
-  if (!rawUrl) return '';
-  const s = String(rawUrl).trim();
-  const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  const safe = sanitizeUrl(rawUrl, false);
+  if (safe === '#') return '';
+  const m = safe.match(/\/d\/([a-zA-Z0-9_-]+)/) || safe.match(/[?&]id=([a-zA-Z0-9_-]+)/);
   if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
-  return s;
+  return safe;
 }
 
 /* ==================== TẢI DỮ LIỆU KHỞI TẠO HỒ SƠ DỰ ÁN ==================== */
@@ -108,7 +108,7 @@ async function loadProjectDocsPage(forceReload = false) {
   try {
     const res = await callAPI('getProjectDocsInit');
     if (!res.success) {
-      grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-rose-500">${res.message || 'Không có quyền truy cập.'}</div>`;
+      grid.innerHTML = `<div class="col-span-full py-10 text-center text-sm text-rose-500">${escapeHTML(res.message || 'Không có quyền truy cập.')}</div>`;
       return showToast(res.message || 'Lỗi tải dữ liệu dự án.', 'error');
     }
 
@@ -163,24 +163,24 @@ function renderProjectCards() {
   }
 
   grid.innerHTML = list.map(proj => `
-    <div onclick="openProjectDetail('${proj.MaDuAn.replace(/'/g, "\\'")}')"
+    <div data-project-id="${escapeAttr(proj.MaDuAn)}" onclick="openProjectDetail(this.dataset.projectId)"
       class="group bg-white rounded-2xl border border-slate-200/80 hover:border-sky-400 p-5 shadow-sm hover:shadow-lg hover:shadow-sky-500/10 cursor-pointer transition flex flex-col justify-between gap-4">
       <div class="space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-100">${proj.MaDuAn}</span>
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-100">${escapeHTML(proj.MaDuAn)}</span>
           ${getProjectStatusBadge(proj.TrangThai)}
         </div>
         <div>
-          <h4 class="font-extrabold text-slate-800 group-hover:text-sky-700 text-base leading-snug transition">${proj.TenDuAn}</h4>
-          <p class="text-xs text-slate-500 mt-1.5 line-clamp-3 leading-relaxed">${proj.MoTa || 'Chưa có mô tả chi tiết cho dự án này.'}</p>
+          <h4 class="font-extrabold text-slate-800 group-hover:text-sky-700 text-base leading-snug transition">${escapeHTML(proj.TenDuAn)}</h4>
+          <p class="text-xs text-slate-500 mt-1.5 line-clamp-3 leading-relaxed">${escapeHTML(proj.MoTa || 'Chưa có mô tả chi tiết cho dự án này.')}</p>
         </div>
       </div>
 
       <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs">
         <div class="flex items-center gap-3 text-slate-500">
-          <span><strong class="text-sky-700">${proj.countBanRa || 0}</strong> HS Khách hàng</span>
+          <span><strong class="text-sky-700">${Number(proj.countBanRa) || 0}</strong> HS Khách hàng</span>
           <span>•</span>
-          <span><strong class="text-indigo-700">${proj.countMuaVao || 0}</strong> HS Đối tác</span>
+          <span><strong class="text-indigo-700">${Number(proj.countMuaVao) || 0}</strong> HS Đối tác</span>
         </div>
         <span class="text-sky-600 font-bold group-hover:translate-x-1 transition-transform">
           Xem hồ sơ <i class="fa-solid fa-arrow-right ml-1"></i>
@@ -232,13 +232,11 @@ function switchProjectPartnerTab(tab) {
     ? `<span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-solid fa-building-user"></i></span><span>Khách hàng của dự án</span>`
     : `<span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-handshake"></i></span><span>Đối tác của dự án</span>`;
 
-  // Cập nhật tiêu đề cột Khách hàng / Đối tác trong bảng danh sách
   const partnerColHeader = document.getElementById('pd-col-partner-header');
   if (partnerColHeader) {
     partnerColHeader.textContent = tab === 'customer' ? 'Khách hàng' : 'Đối tác';
   }
 
-  // Reset bộ lọc khi chuyển tab
   document.getElementById('pd-doc-search-input').value = '';
   document.getElementById('pd-doc-type-filter').value = '';
   document.getElementById('pd-doc-sign-from').value = '';
@@ -284,14 +282,14 @@ function renderProjectPartnersBox() {
   }
 
   container.innerHTML = Array.from(uniqueMap.values()).map(p => `
-    <button type="button" onclick="openPartnerDetailModal('${p.code.replace(/'/g, "\\'")}')"
+    <button type="button" data-partner-code="${escapeAttr(p.code)}" onclick="openPartnerDetailModal(this.dataset.partnerCode)"
       class="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-sky-50/80 hover:bg-sky-100 border border-sky-200 text-left transition group">
       <span class="w-7 h-7 rounded-lg bg-white text-sky-600 flex items-center justify-center shadow-sm shrink-0">
         <i class="fa-solid fa-building text-xs"></i>
       </span>
       <div>
-        <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-sky-700">${p.name}</div>
-        <div class="text-[10px] text-slate-500">${p.code}${p.loai ? ' • ' + p.loai : ''}</div>
+        <div class="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-sky-700">${escapeHTML(p.name)}</div>
+        <div class="text-[10px] text-slate-500">${escapeHTML(p.code)}${p.loai ? ' • ' + escapeHTML(p.loai) : ''}</div>
       </div>
       <i class="fa-solid fa-circle-info text-sky-500 text-xs ml-1"></i>
     </button>
@@ -346,19 +344,19 @@ function applyProjectDocsFilter(page = 1) {
   }
 
   tbody.innerHTML = pageItems.map(doc => {
-    const expMeta = getProjectDocExpiryMeta(doc.NgayHetHieuLucISO, doc.NgayHetHieuLuc);
+    const expMeta = getProjectDocExpiryMeta(doc.NgayHetHieuLucISO);
     const partnerDisplay = doc.TenKhachHangDoiTac || doc.MaKhachHangDoiTac || '--';
     return `
-      <tr onclick="openProjectDocDetail('${doc.MaHoSoDuAn.replace(/'/g, "\\'")}')"
+      <tr data-doc-id="${escapeAttr(doc.MaHoSoDuAn)}" onclick="openProjectDocDetail(this.dataset.docId)"
         class="${expMeta.rowClass} cursor-pointer transition">
-        <td class="py-3.5 px-4 font-bold text-sky-700 whitespace-nowrap">${doc.MaSoHoSo || doc.MaHoSoDuAn}</td>
-        <td class="py-3.5 px-4 font-semibold text-slate-800 max-w-[230px] truncate" title="${partnerDisplay.replace(/"/g, '&quot;')}">${partnerDisplay}</td>
-        <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${doc.LoaiHoSoDuAn || '--'}</td>
-        <td class="py-3.5 px-4 max-w-xs truncate">${doc.MoTaHoSoDuAn || '--'}</td>
-        <td class="py-3.5 px-4 whitespace-nowrap">${doc.NgayKy || '--'}</td>
+        <td class="py-3.5 px-4 font-bold text-sky-700 whitespace-nowrap">${escapeHTML(doc.MaSoHoSo || doc.MaHoSoDuAn)}</td>
+        <td class="py-3.5 px-4 font-semibold text-slate-800 max-w-[230px] truncate" title="${escapeAttr(partnerDisplay)}">${escapeHTML(partnerDisplay)}</td>
+        <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${escapeHTML(doc.LoaiHoSoDuAn || '--')}</td>
+        <td class="py-3.5 px-4 max-w-xs truncate">${escapeHTML(doc.MoTaHoSoDuAn || '--')}</td>
+        <td class="py-3.5 px-4 whitespace-nowrap">${escapeHTML(doc.NgayKy || '--')}</td>
         <td class="py-3.5 px-4 whitespace-nowrap">
           <div class="flex items-center gap-2">
-            <span class="font-semibold">${doc.NgayHetHieuLuc || 'Không thời hạn'}</span>
+            <span class="font-semibold">${escapeHTML(doc.NgayHetHieuLuc || 'Không thời hạn')}</span>
             ${expMeta.badgeHtml}
           </div>
         </td>
@@ -409,7 +407,7 @@ function closePartnerDetailModal() {
   document.getElementById('pd-partner-modal').classList.add('hidden');
 }
 
-/* ==================== CHI TIẾT HỒ SƠ DỰ ÁN (2 CỘT + PREVIEW LỚN + DOWNLOAD XÁC THỰC MẬT KHẨU) ==================== */
+/* ==================== CHI TIẾT HỒ SƠ DỰ ÁN ==================== */
 function backToProjectDetail() {
   document.getElementById('pdd-preview-iframe').src = '';
   showProjectSubView('project-detail');
@@ -440,7 +438,7 @@ function openProjectDocDetail(maHoSoDuAn) {
   document.getElementById('pdd-khdt-code').textContent = doc.MaKhachHangDoiTac ? `Mã: ${doc.MaKhachHangDoiTac}` : '';
   document.getElementById('pdd-ngay-ky').textContent = doc.NgayKy || '--';
 
-  const expMeta = getProjectDocExpiryMeta(doc.NgayHetHieuLucISO, doc.NgayHetHieuLuc);
+  const expMeta = getProjectDocExpiryMeta(doc.NgayHetHieuLucISO);
   const expBox = document.getElementById('pdd-expiry-box');
   expBox.className = `p-3 rounded-xl border ${
     expMeta.status === 'expired'
@@ -453,8 +451,8 @@ function openProjectDocDetail(maHoSoDuAn) {
   document.getElementById('pdd-mo-ta').textContent = doc.MoTaHoSoDuAn || 'Không có mô tả.';
   document.getElementById('pdd-ghi-chu').textContent = doc.GhiChu || 'Không có ghi chú.';
 
-  // File Scan Actions
-  const hasScan = Boolean(doc.FileScanHoSoDuAn);
+  const safeScanUrl = sanitizeUrl(doc.FileScanHoSoDuAn);
+  const hasScan = safeScanUrl !== '#';
   document.getElementById('pdd-scan-status').textContent = hasScan ? 'Đã đính kèm' : 'Chưa có file';
   document.getElementById('pdd-scan-actions').innerHTML = hasScan
     ? `
@@ -469,8 +467,8 @@ function openProjectDocDetail(maHoSoDuAn) {
     `
     : '<span class="text-xs text-slate-400 italic">Chưa tải lên file scan hồ sơ.</span>';
 
-  // File Bản mềm Actions
-  const hasSoft = Boolean(doc.FileMemHoSoDuAn);
+  const safeSoftUrl = sanitizeUrl(doc.FileMemHoSoDuAn);
+  const hasSoft = safeSoftUrl !== '#';
   document.getElementById('pdd-soft-status').textContent = hasSoft ? 'Có liên kết' : 'Chưa có link';
   document.getElementById('pdd-soft-actions').innerHTML = hasSoft
     ? `
@@ -478,7 +476,7 @@ function openProjectDocDetail(maHoSoDuAn) {
         class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-sky-50 hover:text-sky-700 text-slate-700 text-xs font-bold transition">
         <i class="fa-regular fa-eye mr-1"></i>Xem trước bản mềm
       </button>
-      <a href="${doc.FileMemHoSoDuAn}" target="_blank" rel="noopener"
+      <a href="${escapeAttr(safeSoftUrl)}" target="_blank" rel="noopener noreferrer"
         class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
         <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở tab mới
       </a>
@@ -502,33 +500,37 @@ function switchDocPreviewPane(mode) {
   const btnScan = document.getElementById('btn-switch-preview-scan');
   const btnSoft = document.getElementById('btn-switch-preview-soft');
 
-  const isScan = mode === 'scan' && doc.FileScanHoSoDuAn;
-  const isSoft = mode === 'soft' && doc.FileMemHoSoDuAn;
+  const safeScanEmbed = buildEmbedPreviewUrl(doc.FileScanHoSoDuAn);
+  const safeSoftUrl = sanitizeUrl(doc.FileMemHoSoDuAn);
+  const safeSoftEmbed = buildEmbedPreviewUrl(doc.FileMemHoSoDuAn);
+
+  const isScan = mode === 'scan' && Boolean(safeScanEmbed);
+  const isSoft = mode === 'soft' && Boolean(safeSoftEmbed);
 
   btnScan.className = isScan
     ? 'px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold transition'
     : 'px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-sky-50 text-xs font-bold transition';
-  if (!doc.FileScanHoSoDuAn) btnScan.classList.add('hidden');
+  if (!safeScanEmbed) btnScan.classList.add('hidden');
 
   btnSoft.className = isSoft
     ? 'px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold transition'
     : 'px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-sky-50 text-xs font-bold transition';
-  if (!doc.FileMemHoSoDuAn) btnSoft.classList.add('hidden');
+  if (!safeSoftEmbed) btnSoft.classList.add('hidden');
 
   if (isScan) {
     document.getElementById('pdd-preview-title').textContent = 'Xem trước File scan hồ sơ';
     document.getElementById('pdd-preview-subtitle').textContent = `${doc.MaSoHoSo || doc.MaHoSoDuAn} • Bản scan`;
-    iframe.src = buildEmbedPreviewUrl(doc.FileScanHoSoDuAn);
+    iframe.src = safeScanEmbed;
     iframe.classList.remove('hidden');
     emptyEl.classList.add('hidden');
     openTabEl.classList.add('hidden');
   } else if (isSoft) {
     document.getElementById('pdd-preview-title').textContent = 'Xem trước Bản mềm hồ sơ';
     document.getElementById('pdd-preview-subtitle').textContent = `${doc.MaSoHoSo || doc.MaHoSoDuAn} • Bản mềm`;
-    iframe.src = buildEmbedPreviewUrl(doc.FileMemHoSoDuAn);
+    iframe.src = safeSoftEmbed;
     iframe.classList.remove('hidden');
     emptyEl.classList.add('hidden');
-    openTabEl.href = doc.FileMemHoSoDuAn;
+    openTabEl.href = safeSoftUrl;
     openTabEl.classList.remove('hidden');
   } else {
     document.getElementById('pdd-preview-title').textContent = 'Khung xem trước tài liệu';
@@ -608,7 +610,8 @@ function initProjectDocsHandlers() {
         if (res.base64) {
           triggerBase64FileDownload(res.base64, res.mimeType, res.fileName);
         } else if (res.downloadUrl) {
-          window.open(res.downloadUrl, '_blank', 'noopener');
+          const safeDl = sanitizeUrl(res.downloadUrl);
+          if (safeDl !== '#') window.open(safeDl, '_blank', 'noopener,noreferrer');
         }
       } catch {
         showLoading(false);

@@ -66,7 +66,7 @@ function getLeaveStatusBadge(status) {
     'Đã huỷ': 'bg-slate-200 text-slate-600'
   };
   const cls = map[status] || 'bg-slate-100 text-slate-600';
-  return `<span class="text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${cls}">${status || '--'}</span>`;
+  return `<span class="text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${cls}">${escapeHTML(status || '--')}</span>`;
 }
 
 function getSessionBadge(loaiNghi) {
@@ -76,7 +76,7 @@ function getSessionBadge(loaiNghi) {
     'Buổi chiều': 'bg-indigo-100 text-indigo-700'
   };
   const cls = map[loaiNghi] || 'bg-slate-100 text-slate-600';
-  return `<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cls}">${loaiNghi || 'Nguyên ngày'}</span>`;
+  return `<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${cls}">${escapeHTML(loaiNghi || 'Nguyên ngày')}</span>`;
 }
 
 /* ---------- TẢI DỮ LIỆU TRANG NGHỈ PHÉP ---------- */
@@ -84,7 +84,7 @@ async function loadLeavesPage(page = 1) {
   const calGrid = document.getElementById('leave-calendar-grid');
   const tbody = document.getElementById('leaves-table-body');
 
-  calGrid.innerHTML = `<div class="col-span-full">${renderProgressLoader('Đang tải lịch nghỉ phép năm ' + leaveState.calendarYear + '...')}</div>`;
+  calGrid.innerHTML = `<div class="col-span-full">${renderProgressLoader('Đang tải lịch nghỉ phép năm ' + Number(leaveState.calendarYear) + '...')}</div>`;
   tbody.innerHTML = `<tr><td colspan="7">${renderProgressLoader('Đang tải danh sách đơn nghỉ phép...')}</td></tr>`;
 
   try {
@@ -114,7 +114,6 @@ async function loadLeavesPage(page = 1) {
       if (loai === 'nghỉ lễ' || loai === 'ngày lễ') leaveState.holidaySet.add(ev.dateISO);
     });
 
-    // 1. Cập nhật KPI Boxes
     const phepNamNay = Number(((Number(res.quota.tongDuocCap) || 0) + (Number(res.quota.thamNien) || 0)).toFixed(2));
     document.getElementById('leave-quota-year').textContent = res.quota.namApDung;
     document.getElementById('leave-quota-remaining').textContent = `${res.quota.conHieuLuc} ngày`;
@@ -128,7 +127,6 @@ async function loadLeavesPage(page = 1) {
     document.getElementById('leave-pending-count').textContent = res.pendingCount;
     document.getElementById('leave-quota-pending-days').textContent = `${res.pendingTotalDays ?? res.quota.choDuyet} ngày`;
 
-    // 2. Render Lịch 12 tháng
     document.getElementById('leave-cal-year-label').textContent = res.calendarYear;
     const nowMonth = new Date().getMonth() + 1;
     let calHtml = '';
@@ -146,15 +144,15 @@ async function loadLeavesPage(page = 1) {
           <div class="space-y-1 text-[11px]">
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Đã nghỉ</span>
-              <strong class="${st.used > 0 ? 'text-emerald-700' : 'text-slate-400'}">${st.used} ngày</strong>
+              <strong class="${st.used > 0 ? 'text-emerald-700' : 'text-slate-400'}">${Number(st.used) || 0} ngày</strong>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Chờ duyệt</span>
-              <strong class="${st.pending > 0 ? 'text-amber-600' : 'text-slate-400'}">${st.pending} ngày</strong>
+              <strong class="${st.pending > 0 ? 'text-amber-600' : 'text-slate-400'}">${Number(st.pending) || 0} ngày</strong>
             </div>
             <div class="flex items-center justify-between">
               <span class="text-slate-500">Nghỉ lễ</span>
-              <strong class="${st.holiday > 0 ? 'text-rose-600' : 'text-slate-400'}">${st.holiday} ngày</strong>
+              <strong class="${st.holiday > 0 ? 'text-rose-600' : 'text-slate-400'}">${Number(st.holiday) || 0} ngày</strong>
             </div>
           </div>
         </div>
@@ -162,16 +160,14 @@ async function loadLeavesPage(page = 1) {
     }
     calGrid.innerHTML = calHtml;
 
-    // 3. Cập nhật Dropdown lọc Năm tạo đơn
     const yearSelect = document.getElementById('leave-filter-year');
     const prevVal = String(leaveState.filterYear);
     const years = res.availableYears || [currentYearVN];
     yearSelect.innerHTML =
-      years.map(y => `<option value="${y}">Năm ${y}</option>`).join('') +
+      years.map(y => `<option value="${Number(y)}">Năm ${Number(y)}</option>`).join('') +
       `<option value="ALL">Tất cả các năm</option>`;
     yearSelect.value = prevVal;
 
-    // 4. Render Bảng danh sách đơn nghỉ phép
     leaveState.items = res.leaves || [];
     leaveState.currentPage = res.pagination.currentPage;
     leaveState.totalPages = res.pagination.totalPages;
@@ -189,15 +185,15 @@ async function loadLeavesPage(page = 1) {
 
     tbody.innerHTML = leaveState.items.map((item, idx) => `
       <tr onclick="openLeaveDetailModal(${idx})" class="hover:bg-sky-50/60 cursor-pointer transition">
-        <td class="py-3.5 px-4 font-semibold text-sky-700 whitespace-nowrap">${item.MaDonXinNghiPhep}</td>
-        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${item.NgayBatDauNghi}</td>
-        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${item.NgayKetThucNghi}</td>
-        <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.TongSoNgayNghiThucTe} ngày</td>
+        <td class="py-3.5 px-4 font-semibold text-sky-700 whitespace-nowrap">${escapeHTML(item.MaDonXinNghiPhep)}</td>
+        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHTML(item.NgayBatDauNghi)}</td>
+        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHTML(item.NgayKetThucNghi)}</td>
+        <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${escapeHTML(item.TongSoNgayNghiThucTe)} ngày</td>
         <td class="py-3.5 px-4 text-xs">
-          <div class="font-semibold text-slate-700">${item.TenLoaiPhep}</div>
-          <div class="text-slate-400">${item.MaDanhMucPhep}</div>
+          <div class="font-semibold text-slate-700">${escapeHTML(item.TenLoaiPhep)}</div>
+          <div class="text-slate-400">${escapeHTML(item.MaDanhMucPhep)}</div>
         </td>
-        <td class="py-3.5 px-4 text-slate-600 max-w-xs truncate">${item.NoiDungNghi}</td>
+        <td class="py-3.5 px-4 text-slate-600 max-w-xs truncate">${escapeHTML(item.NoiDungNghi)}</td>
         <td class="py-3.5 px-4">${getLeaveStatusBadge(item.TrangThai)}</td>
       </tr>
     `).join('');
@@ -241,7 +237,7 @@ async function openLeaveLogsModal() {
   try {
     const res = await callAPI('getLeaveQuotaLogs');
     if (!res.success) {
-      tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-rose-500">${res.message || 'Không thể tải dữ liệu.'}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-rose-500">${escapeHTML(res.message || 'Không thể tải dữ liệu.')}</td></tr>`;
       return;
     }
 
@@ -272,12 +268,12 @@ async function openLeaveLogsModal() {
 
       return `
         <tr class="${rowCls} transition">
-          <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${item.MaDonXinNghiPhep || '--'}</td>
-          <td class="py-3.5 px-4 font-extrabold whitespace-nowrap">${daysText}</td>
-          <td class="py-3.5 px-4 font-semibold">${loai || '--'}</td>
-          <td class="py-3.5 px-4">${item.DienGiai || '--'}</td>
-          <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${item.HoTen_NguoiThucHien || item.NguoiThucHien || '--'}</td>
-          <td class="py-3.5 px-4 text-xs whitespace-nowrap">${item.ThoiDiemThucHien || '--'}</td>
+          <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${escapeHTML(item.MaDonXinNghiPhep || '--')}</td>
+          <td class="py-3.5 px-4 font-extrabold whitespace-nowrap">${escapeHTML(daysText)}</td>
+          <td class="py-3.5 px-4 font-semibold">${escapeHTML(loai || '--')}</td>
+          <td class="py-3.5 px-4">${escapeHTML(item.DienGiai || '--')}</td>
+          <td class="py-3.5 px-4 font-semibold whitespace-nowrap">${escapeHTML(item.HoTen_NguoiThucHien || item.NguoiThucHien || '--')}</td>
+          <td class="py-3.5 px-4 text-xs whitespace-nowrap">${escapeHTML(item.ThoiDiemThucHien || '--')}</td>
         </tr>
       `;
     }).join('');
@@ -316,16 +312,19 @@ function openLeaveDetailModal(index) {
   document.getElementById('lv-detail-note').textContent = item.GhiChu || 'Không có ghi chú.';
 
   const fileEl = document.getElementById('lv-detail-file');
-  if (item.FileDinhKem) {
+  const safeFileUrl = sanitizeUrl(item.FileDinhKem);
+  if (item.FileDinhKem && safeFileUrl !== '#') {
+    const previewTitle = `Minh chứng đơn ${item.MaDonXinNghiPhep}`;
     fileEl.innerHTML = `
       <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-sky-50 border border-sky-100">
         <span class="text-sky-800 font-semibold truncate"><i class="fa-solid fa-paperclip mr-2"></i>File đính kèm minh chứng</span>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openFilePreview('${item.FileDinhKem.replace(/'/g, "\\'")}', 'Minh chứng đơn ${item.MaDonXinNghiPhep}')"
+          <button type="button" data-url="${escapeAttr(safeFileUrl)}" data-title="${escapeAttr(previewTitle)}"
+            onclick="openFilePreview(this.dataset.url, this.dataset.title)"
             class="px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white font-semibold transition">
             <i class="fa-regular fa-eye mr-1"></i>Xem trước
           </button>
-          <a href="${item.FileDinhKem}" target="_blank" rel="noopener"
+          <a href="${escapeAttr(safeFileUrl)}" target="_blank" rel="noopener noreferrer"
             class="px-2 py-1 rounded-md bg-white border border-sky-200 hover:bg-sky-100 text-sky-700 font-semibold transition" title="Mở tab mới">
             <i class="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
@@ -433,7 +432,9 @@ function openCreateLeaveModal() {
 
   const handoverEl = document.getElementById('lv-form-handover');
   handoverEl.innerHTML = '<option value="">-- Không chọn --</option>' +
-    leaveState.activeEmployees.map(e => `<option value="${e.MaNhanVien}">${e.HoTenNhanVien} (${e.MaNhanVien})</option>`).join('');
+    leaveState.activeEmployees.map(e =>
+      `<option value="${escapeAttr(e.MaNhanVien)}">${escapeHTML(e.HoTenNhanVien)} (${escapeHTML(e.MaNhanVien)})</option>`
+    ).join('');
 
   document.getElementById('lv-type-info-card').classList.add('hidden');
   document.getElementById('lv-attachment-box').classList.add('hidden');
@@ -467,15 +468,15 @@ function renderLeaveTypeSuggestions(query = '') {
     listEl.innerHTML = '<li class="px-3.5 py-2.5 text-xs text-slate-400">Không tìm thấy loại phép phù hợp</li>';
   } else {
     listEl.innerHTML = matches.map(t => `
-      <li onclick="selectLeaveType('${t.MaDanhMucPhep}')"
+      <li data-code="${escapeAttr(t.MaDanhMucPhep)}" onclick="selectLeaveType(this.dataset.code)"
         class="px-3.5 py-2.5 hover:bg-sky-50 cursor-pointer transition">
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-slate-800 text-sm">${t.TenLoaiPhep}</span>
+          <span class="font-bold text-slate-800 text-sm">${escapeHTML(t.TenLoaiPhep)}</span>
           <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${t.HuongLuong ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
             ${t.HuongLuong ? 'Có hưởng lương' : 'Không hưởng lương'}
           </span>
         </div>
-        ${t.MoTaLoaiPhep ? `<div class="text-xs text-slate-500 mt-0.5 line-clamp-1">${t.MoTaLoaiPhep}</div>` : ''}
+        ${t.MoTaLoaiPhep ? `<div class="text-xs text-slate-500 mt-0.5 line-clamp-1">${escapeHTML(t.MoTaLoaiPhep)}</div>` : ''}
       </li>
     `).join('');
   }
@@ -594,7 +595,7 @@ function renderLeavePickerCalendar() {
 
     html += `
       <button type="button" ${isOutOfRange ? 'disabled' : `onclick="onPickLeaveDate('${iso}')"`}
-        title="${tooltip || (isWeekend ? 'Nghỉ cuối tuần' : formatVNFromISO(iso))}"
+        title="${escapeAttr(tooltip || (isWeekend ? 'Nghỉ cuối tuần' : formatVNFromISO(iso)))}"
         class="${cls}${todayRing}">
         <span>${day}</span>
         ${isHoliday ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-500 absolute bottom-1"></span>' : ''}
@@ -613,7 +614,7 @@ function renderLeavePickerCalendar() {
       const isHol = String(e.LoaiSuKien || '').trim().toLowerCase().includes('lễ');
       return `
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${isHol ? 'bg-rose-100 text-rose-700' : 'bg-indigo-100 text-indigo-700'}">
-          <i class="fa-solid fa-star text-[9px]"></i>${e.NgaySuKien}: ${e.TenSuKienCongTy}
+          <i class="fa-solid fa-star text-[9px]"></i>${escapeHTML(e.NgaySuKien)}: ${escapeHTML(e.TenSuKienCongTy)}
         </span>
       `;
     }).join('');
