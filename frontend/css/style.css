@@ -266,3 +266,97 @@ body {
   0% { transform: translateX(-100%); }
   65%, 100% { transform: translateX(100%); }
 }
+
+/* ==================== BACKGROUND CÁC KHỐI VUÔNG XOAY & CHUYỂN ĐỘNG NHẸ NHÀNG ==================== */
+.auth-float-square {
+  will-change: transform;
+}
+
+.auth-drift-a {
+  animation: squareDriftA ease-in-out infinite;
+}
+
+.auth-drift-b {
+  animation: squareDriftB ease-in-out infinite;
+}
+
+.auth-drift-c {
+  animation: squareDriftC ease-in-out infinite;
+}
+
+@keyframes squareDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r0, 12deg)) scale(1);
+  }
+  35% {
+    transform: translate3d(16px, -22px, 0) rotate(calc(var(--r0, 12deg) + 14deg)) scale(1.03);
+  }
+  70% {
+    transform: translate3d(-12px, -10px, 0) rotate(calc(var(--r0, 12deg) - 9deg)) scale(0.98);
+  }
+}
+
+@keyframes squareDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r0, -15deg)) scale(1);
+  }
+  40% {
+    transform: translate3d(-18px, -24px, 0) rotate(calc(var(--r0, -15deg) - 16deg)) scale(1.04);
+  }
+  75% {
+    transform: translate3d(12px, 10px, 0) rotate(calc(var(--r0, -15deg) + 10deg)) scale(0.97);
+  }
+}
+
+@keyframes squareDriftC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r0, 20deg)) scale(1);
+  }
+  33% {
+    transform: translate3d(14px, 14px, 0) rotate(calc(var(--r0, 20deg) + 15deg)) scale(0.97);
+  }
+  68% {
+    transform: translate3d(-14px, -20px, 0) rotate(calc(var(--r0, 20deg) - 12deg)) scale(1.03);
+  }
+}
+
+/* ==================== CHỮ MSEC ONE TINH TẾ & ÁNH SÁNG CHUYÊN NGHIỆP ==================== */
+.msec-clean-main {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: linear-gradient(
+    110deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.94) 43%,
+    #ffffff 49%,
+    #bae6fd 51%,
+    rgba(255, 255, 255, 0.94) 57%,
+    rgba(255, 255, 255, 0.94) 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: msecSubtleSheen 5s ease-in-out infinite;
+}
+
+.msec-clean-sub {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: linear-gradient(
+    110deg,
+    rgba(224, 242, 254, 0.9) 0%,
+    rgba(224, 242, 254, 0.9) 43%,
+    #ffffff 50%,
+    rgba(224, 242, 254, 0.9) 57%,
+    rgba(224, 242, 254, 0.9) 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: msecSubtleSheen 5s ease-in-out infinite;
+}
+
+@keyframes msecSubtleSheen {
+  0%, 22% { background-position: 130% 0; }
+  78%, 100% { background-position: -130% 0; }
+}

@@ -167,7 +167,7 @@ async function resendForgotOtp() {
   if (!resetTargetEmail) return switchAuthView('forgot');
   if (getOtpCooldownRemaining() > 0) return;
 
-  showLoading(true, 'Đang gửi lại mã xác nhận...', 'Hệ thống đang tạo mã 4 số mới và gửi qua email');
+  showLoading(true, 'Đang gửi lại mã xác nhận...', 'Hệ thống đang tạo mã 6 chữ số mới và gửi qua email');
   try {
     const res = await callAPI('forgotPassword', { email: resetTargetEmail });
     showLoading(false);
@@ -234,7 +234,7 @@ function initAuthHandlers() {
     if (getOtpCooldownRemaining() > 0) return;
 
     const email = document.getElementById('forgot-email').value.trim();
-    showLoading(true, 'Đang gửi mã xác nhận...', 'Hệ thống đang tạo mã xác nhận và gửi qua email');
+    showLoading(true, 'Đang gửi mã xác nhận...', 'Hệ thống đang tạo mã xác nhận 6 chữ số và gửi qua email');
     try {
       const res = await callAPI('forgotPassword', { email });
       showLoading(false);
@@ -260,6 +260,7 @@ function initAuthHandlers() {
     const newPassword = document.getElementById('reset-new-pwd').value;
     const confirmPassword = document.getElementById('reset-confirm-pwd').value;
 
+    if (!/^\d{6}$/.test(code)) return showToast('Vui lòng nhập đúng mã xác nhận gồm 6 chữ số.', 'error');
     if (!isValidPassword(newPassword)) return showToast('Mật khẩu phải có ít nhất 8 ký tự, bao gồm cả chữ và số.', 'error');
     if (newPassword !== confirmPassword) return showToast('Xác nhận mật khẩu không trùng khớp.', 'error');
 
@@ -267,7 +268,12 @@ function initAuthHandlers() {
     try {
       const res = await callAPI('resetPassword', { email: resetTargetEmail, code, newPassword });
       showLoading(false);
-      if (!res.success) return showToast(res.message, 'error');
+      if (!res.success) {
+        if (res.maxAttemptsExceeded) {
+          document.getElementById('reset-code').value = '';
+        }
+        return showToast(res.message, 'error');
+      }
 
       localStorage.removeItem(OTP_COOLDOWN_KEY);
       syncOtpCooldownUI();

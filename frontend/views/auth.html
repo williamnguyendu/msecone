@@ -1,129 +1,172 @@
 <!-- AUTH SECTION -->
-<section id="auth-section" class="min-h-screen relative overflow-hidden bg-gradient-to-br from-sky-50 via-blue-50 to-cyan-100 flex items-center justify-center p-4">
-  <div class="pointer-events-none absolute inset-0 overflow-hidden">
-    <div class="float-block-1 absolute -top-12 -left-12 w-64 h-64 rounded-3xl bg-gradient-to-br from-sky-400/25 to-blue-500/20 border border-white/50 shadow-xl"></div>
-    <div class="float-block-2 absolute top-1/4 right-10 w-44 h-44 rounded-3xl bg-gradient-to-tr from-cyan-400/25 to-sky-300/20 border border-white/60 shadow-lg"></div>
-    <div class="float-block-3 absolute bottom-10 left-1/4 w-36 h-36 rounded-2xl bg-gradient-to-br from-blue-500/15 to-indigo-400/15 border border-white/50 shadow-lg"></div>
-    <div class="float-block-1 absolute -bottom-16 right-1/4 w-72 h-72 rounded-full bg-sky-300/20 blur-2xl"></div>
+<section id="auth-section" class="min-h-screen bg-gradient-to-br from-sky-50 via-white to-blue-100 flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+  <!-- Background 5 khối vuông to nhỏ ngẫu nhiên, chuyển động nhẹ nhàng -->
+  <div id="auth-bg-blocks" class="pointer-events-none fixed inset-0 overflow-hidden">
+    <!-- Khối 1: Lớn - Góc trên bên trái -->
+    <div class="auth-float-square auth-drift-a absolute rounded-3xl bg-sky-300/20 border border-white/75 backdrop-blur-[1px]"
+      style="width: 156px; height: 156px; top: 7%; left: 5%; --r0: 14deg; animation-duration: 14s;"></div>
+
+    <!-- Khối 2: Trung bình lớn - Phía trên bên phải -->
+    <div class="auth-float-square auth-drift-b absolute rounded-3xl bg-blue-200/25 border border-white/75"
+      style="width: 112px; height: 112px; top: 14%; right: 7%; --r0: -18deg; animation-duration: 16s; animation-delay: -3s;"></div>
+
+    <!-- Khối 3: Trung bình - Góc dưới bên trái -->
+    <div class="auth-float-square auth-drift-c absolute rounded-2xl border-2 border-sky-300/35 bg-white/35"
+      style="width: 76px; height: 76px; bottom: 11%; left: 12%; --r0: 24deg; animation-duration: 13s; animation-delay: -5s;"></div>
+
+    <!-- Khối 4: Nhỏ vừa - Khoảng giữa lệch phải -->
+    <div class="auth-float-square auth-drift-a absolute rounded-2xl bg-cyan-300/25 border border-white/75"
+      style="width: 48px; height: 48px; top: 54%; right: 4%; --r0: -12deg; animation-duration: 11s; animation-delay: -2s;"></div>
+
+    <!-- Khối 5: Nhỏ - Phía dưới lệch phải -->
+    <div class="auth-float-square auth-drift-b absolute rounded-xl bg-sky-400/20 border border-sky-200/80"
+      style="width: 32px; height: 32px; bottom: 6%; left: 58%; --r0: 32deg; animation-duration: 10s; animation-delay: -4s;"></div>
   </div>
 
-  <div id="auth-card-wrapper" class="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-    <div class="lg:col-span-5 flex flex-col justify-between bg-gradient-to-br from-sky-600 via-blue-600 to-blue-700 text-white rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-      <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-white/10"></div>
-      <div class="absolute -left-10 -bottom-10 w-48 h-48 rounded-full bg-cyan-400/15"></div>
+  <div id="auth-card-wrapper" class="relative w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl shadow-sky-900/10 border border-sky-100 overflow-hidden">
+    <!-- Left Branding & Latest Version Panel -->
+    <div class="lg:col-span-5 bg-gradient-to-br from-sky-600 via-blue-600 to-cyan-600 text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-white/10 pointer-events-none"></div>
+      <div class="absolute -left-10 top-1/2 w-32 h-32 rounded-2xl bg-white/10 rotate-12 pointer-events-none"></div>
 
       <div class="relative z-10">
-        <div class="inline-flex items-center gap-2.5 bg-white/15 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide mb-6 border border-white/20">
-          <i class="fa-solid fa-shield-halved text-cyan-300"></i>
-          MSEC TECHNOLOGY SOLUTIONS
+        <!-- Label Hệ thống -->
+        <div class="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur px-4 py-2 rounded-2xl mb-7">
+          <i class="fa-solid fa-cube text-base text-sky-100"></i>
+          <span class="font-extrabold tracking-wider text-xs sm:text-sm uppercase">HỆ THỐNG QUẢN LÝ NỘI BỘ</span>
         </div>
-        <h1 class="text-3xl font-extrabold leading-tight mb-3">MSEC One</h1>
-        <p class="text-sky-100 text-sm leading-relaxed">Nền tảng vận hành doanh nghiệp</p>
+
+        <!-- Chữ MSEC One đơn giản, tinh tế, không dấu gạch -->
+        <h1 class="msec-clean-wordmark inline-flex items-baseline gap-2 leading-none select-none" aria-label="MSEC One">
+          <span class="msec-clean-main text-4xl sm:text-[44px] font-extrabold tracking-[0.04em]">MSEC</span>
+          <span class="msec-clean-sub text-4xl sm:text-[44px] font-light tracking-tight">One</span>
+        </h1>
       </div>
 
-      <div class="relative z-10 mt-8 bg-white/12 backdrop-blur-md border border-white/20 rounded-2xl p-5">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-cyan-200">
-            <i class="fa-solid fa-code-branch mr-1"></i> Phiên bản mới nhất
-          </span>
-          <span id="ver-date" class="text-xs bg-white/20 px-2.5 py-0.5 rounded-full font-medium">--/--/----</span>
+      <!-- Version Info Box -->
+      <div class="relative z-10 mt-8 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs text-sky-100 mb-1.5">
+          <span class="font-bold uppercase tracking-wider"><i class="fa-solid fa-sparkles mr-1"></i>Phiên bản mới nhất</span>
+          <span id="ver-date" class="font-semibold">--/--/----</span>
         </div>
-        <h3 id="ver-name" class="font-bold text-base text-white mb-1">Đang tải thông tin phiên bản...</h3>
-        <p id="ver-content" class="text-xs text-sky-100 leading-relaxed">Đang đồng bộ từ hệ thống...</p>
+        <div id="ver-name" class="font-extrabold text-sm text-white">Đang tải phiên bản...</div>
+        <p id="ver-content" class="text-xs text-sky-100 mt-1 line-clamp-3 leading-relaxed"></p>
       </div>
     </div>
 
-    <div class="lg:col-span-7 glass-card rounded-3xl p-8 md:p-10 border border-white">
-      <div id="view-login">
-        <div class="mb-7">
-          <h2 class="text-2xl font-extrabold text-slate-800">Đăng nhập tài khoản</h2>
-          <p class="text-sm text-slate-500 mt-1">Sử dụng tài khoản được cấp để truy cập hệ thống.</p>
+    <!-- Right Auth Forms Panel -->
+    <div class="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center">
+      <!-- VIEW 1: LOGIN -->
+      <div id="view-login" class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-800">Đăng nhập hệ thống</h2>
+          <p class="text-sm text-slate-500 mt-1">Sử dụng tài khoản được cấp để truy cập.</p>
         </div>
-        <form id="form-login" class="space-y-5">
+
+        <form id="form-login" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email đăng nhập <span class="text-rose-500">*</span></label>
             <div class="relative">
-              <i class="fa-regular fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input id="login-email" type="email" required placeholder="ten.nhanvien@congty.vn"
-                class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm transition" />
+              <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="login-email" type="email" required autocomplete="email" placeholder="ten.nhanvien@msec.vn"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition" />
             </div>
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Mật khẩu</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mật khẩu <span class="text-rose-500">*</span></label>
             <div class="relative">
-              <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input id="login-password" type="password" required placeholder="••••••••"
-                class="w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm transition" />
-              <button type="button" onclick="togglePwd('login-password', this)" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-600">
-                <i class="fa-regular fa-eye"></i>
-              </button>
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu..."
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition" />
             </div>
           </div>
-          <div class="flex items-center justify-between text-sm">
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-600">
+
+          <div class="flex items-center justify-between text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-600 font-medium">
               <input id="login-remember" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
               <span>Ghi nhớ đăng nhập</span>
             </label>
-            <button type="button" onclick="switchAuthView('forgot')" class="text-sky-600 hover:text-blue-700 font-semibold">Quên mật khẩu?</button>
+            <button type="button" onclick="switchAuthView('forgot')" class="font-bold text-sky-600 hover:text-sky-700 hover:underline">
+              Quên mật khẩu?
+            </button>
           </div>
+
           <button type="submit"
-            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition transform active:scale-[0.99]">
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition">
             <i class="fa-solid fa-right-to-bracket mr-2"></i>Đăng nhập
           </button>
         </form>
       </div>
 
-      <div id="view-forgot" class="hidden">
-        <button onclick="switchAuthView('login')" class="text-xs font-semibold text-sky-600 hover:underline mb-4 inline-flex items-center gap-1">
-          <i class="fa-solid fa-arrow-left"></i> Quay lại đăng nhập
-        </button>
-        <h2 class="text-2xl font-extrabold text-slate-800">Quên mật khẩu</h2>
-        <p class="text-sm text-slate-500 mt-1 mb-6">Nhập email tài khoản, hệ thống sẽ gửi mã xác nhận về hộp thư của bạn.</p>
-        <form id="form-forgot" class="space-y-5">
+      <!-- VIEW 2: FORGOT PASSWORD -->
+      <div id="view-forgot" class="hidden space-y-6">
+        <div>
+          <button type="button" onclick="switchAuthView('login')" class="text-xs font-bold text-sky-600 hover:underline mb-3 inline-flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại đăng nhập
+          </button>
+          <h2 class="text-2xl font-extrabold text-slate-800">Khôi phục mật khẩu</h2>
+          <p class="text-sm text-slate-500 mt-1">Nhập Email của bạn để nhận mã xác nhận (OTP)</p>
+        </div>
+
+        <form id="form-forgot" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Email đăng ký</label>
-            <input id="forgot-email" type="email" required placeholder="ten.nhanvien@congty.vn"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Email đăng ký <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input id="forgot-email" type="email" required placeholder="ten.nhanvien@msec.vn"
+                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition" />
+            </div>
           </div>
+
           <button id="btn-forgot-submit" type="submit"
-            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition">
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition">
             <i class="fa-regular fa-paper-plane mr-2"></i>Gửi mã xác nhận
           </button>
         </form>
       </div>
 
-      <div id="view-reset" class="hidden">
-        <button onclick="switchAuthView('login')" class="text-xs font-semibold text-sky-600 hover:underline mb-4 inline-flex items-center gap-1">
-          <i class="fa-solid fa-arrow-left"></i> Quay lại đăng nhập
-        </button>
-        <h2 class="text-2xl font-extrabold text-slate-800">Tạo mật khẩu mới</h2>
-        <p class="text-sm text-slate-500 mt-1 mb-6">Nhập mã xác nhận đã gửi đến <strong id="reset-email-label" class="text-sky-700"></strong> và mật khẩu mới.</p>
+      <!-- VIEW 3: RESET PASSWORD (OTP 6 CHỮ SỐ) -->
+      <div id="view-reset" class="hidden space-y-6">
+        <div>
+          <button type="button" onclick="switchAuthView('forgot')" class="text-xs font-bold text-sky-600 hover:underline mb-3 inline-flex items-center gap-1">
+            <i class="fa-solid fa-arrow-left"></i> Đổi Email khác
+          </button>
+          <h2 class="text-2xl font-extrabold text-slate-800">Đặt lại mật khẩu mới</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Mã xác nhận (OTP) đã được gửi tới <strong id="reset-email-label" class="text-sky-700">--</strong> (hiệu lực 5 phút)
+          </p>
+        </div>
+
         <form id="form-reset" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Mã đổi mật khẩu</label>
-            <input id="reset-code" type="text" maxlength="4" required placeholder="VD: 4829"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-center text-lg font-bold tracking-[0.5em]" />
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-slate-600">Mã xác nhận 6 chữ số <span class="text-rose-500">*</span></label>
+              <button id="btn-resend-otp" type="button" onclick="resendForgotOtp()"
+                class="text-xs font-bold text-sky-600 hover:underline disabled:text-slate-400 disabled:no-underline">
+                <i class="fa-solid fa-rotate-right mr-1"></i>Gửi lại mã xác nhận
+              </button>
+            </div>
+            <input id="reset-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="••••••"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 text-center text-xl font-extrabold tracking-[0.45em] text-sky-700 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition" />
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Mật khẩu mới</label>
-            <input id="reset-new-pwd" type="password" required placeholder="Ít nhất 8 ký tự, gồm chữ và số"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mật khẩu mới <span class="text-rose-500">*</span></label>
+            <input id="reset-new-pwd" type="password" required autocomplete="new-password" placeholder="Ít nhất 8 ký tự, gồm cả chữ và số"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition" />
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5">Xác nhận lại mật khẩu</label>
-            <input id="reset-confirm-pwd" type="password" required placeholder="Nhập lại mật khẩu mới"
-              class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none text-sm" />
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Xác nhận mật khẩu mới <span class="text-rose-500">*</span></label>
+            <input id="reset-confirm-pwd" type="password" required autocomplete="new-password" placeholder="Nhập lại mật khẩu mới..."
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition" />
           </div>
+
           <button type="submit"
-            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition">
-            <i class="fa-solid fa-check-double mr-2"></i>Xác nhận đổi mật khẩu
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-sm shadow-lg shadow-sky-500/30 transition">
+            <i class="fa-solid fa-check-circle mr-2"></i>Xác nhận đổi mật khẩu
           </button>
-          <div class="text-center pt-1">
-            <button id="btn-resend-otp" type="button" onclick="resendForgotOtp()"
-              class="text-xs font-semibold text-sky-600 hover:text-blue-700 disabled:text-slate-400 disabled:cursor-not-allowed transition">
-              Gửi lại mã xác nhận
-            </button>
-          </div>
         </form>
       </div>
     </div>
