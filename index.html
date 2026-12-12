@@ -77,9 +77,26 @@
         <div>
           <button onclick="navigateTo('dashboard')" data-nav="dashboard"
             class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
-            <i class="fa-solid fa-house w-5 text-center"></i>
-            <span>Bảng điều khiển</span>
+            <i class="fa-solid fa-id-badge w-5 text-center"></i>
+            <span>Trang cá nhân</span>
           </button>
+        </div>
+
+        <!-- NHÓM DỰ ÁN (CHỈ HIỂN THỊ KHI NhomQuyen_CapQuanLy = TRUE) -->
+        <div id="nav-group-projects" class="hidden">
+          <p class="px-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Dự án</p>
+          <div class="space-y-1">
+            <button onclick="showToast('Chức năng Tiến độ thanh toán đang phát triển.', 'info')"
+              class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+              <i class="fa-solid fa-bars-progress w-5 text-center"></i>
+              <span>Tiến độ thanh toán</span>
+            </button>
+            <button id="nav-project-docs" onclick="navigateTo('project-docs')" data-nav="project-docs"
+              class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition text-left">
+              <i class="fa-solid fa-folder-tree w-5 text-center"></i>
+              <span>Hồ sơ dự án</span>
+            </button>
+          </div>
         </div>
 
         <div>
@@ -190,6 +207,7 @@
       <!-- NỘI DUNG CÁC TIỂU MỤC -->
       <main class="flex-1 p-4 lg:p-8 max-w-7xl w-full mx-auto">
         <div data-include="./frontend/views/dashboard.html"></div>
+        <div data-include="./frontend/views/project-docs.html"></div>
         <div data-include="./frontend/views/payments.html"></div>
         <div data-include="./frontend/views/contracts.html"></div>
         <div data-include="./frontend/views/leaves.html"></div>
@@ -228,13 +246,14 @@
   <script src="./frontend/js/utils.js"></script>
   <script src="./frontend/js/auth.js?v=4"></script>
   <script src="./frontend/js/login-themes.js"></script>
-  <script src="./frontend/js/dashboard.js?v=6"></script>
+  <script src="./frontend/js/dashboard.js?v=7"></script>
   <script src="./frontend/js/profile-docs.js"></script>
+  <script src="./frontend/js/project-docs.js"></script>
   <script src="./frontend/js/payments.js?v=2"></script>
   <script src="./frontend/js/contracts.js"></script>
-  <script src="./frontend/js/leaves.js?v=5"></script>
+  <script src="./frontend/js/leaves.js?v=6"></script>
   <script src="./frontend/js/leave-approvals.js"></script>
   <script src="./frontend/js/notifications.js?v=2"></script>
-  <script src="./frontend/js/app.js?v=3"></script>
+  <script src="./frontend/js/app.js?v=4"></script>
 </body>
 </html>

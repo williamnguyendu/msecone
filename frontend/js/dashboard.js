@@ -1,6 +1,7 @@
 const loadedPages = {
   dashboard: false,
   profileDocs: false,
+  projectDocs: false,
   payments: false,
   contracts: false,
   leaves: false,
@@ -17,6 +18,7 @@ const dashCalState = {
 function enterApp(withTransition = false) {
   loadedPages.dashboard = false;
   loadedPages.profileDocs = false;
+  loadedPages.projectDocs = false;
   loadedPages.payments = false;
   loadedPages.contracts = false;
   loadedPages.leaves = false;
@@ -53,10 +55,12 @@ function enterApp(withTransition = false) {
   document.getElementById('user-gender').textContent = currentUser.GioiTinh || '--';
   document.getElementById('user-dob').textContent = currentUser.NgaySinh || '--';
 
-  // Phân quyền hiển thị menu Phê duyệt nghỉ phép (NhomQuyen_CapQuanLy = TRUE)
+  // Phân quyền hiển thị nhóm Dự án và Phê duyệt nghỉ phép (NhomQuyen_CapQuanLy = TRUE)
   const isManager = Boolean(currentUser.roles && currentUser.roles.quanLy);
   const navApproval = document.getElementById('nav-leave-approvals');
   if (navApproval) navApproval.classList.toggle('hidden', !isManager);
+  const navProjects = document.getElementById('nav-group-projects');
+  if (navProjects) navProjects.classList.toggle('hidden', !isManager);
 
   switchProfileTab('general');
   loadHeaderNotifications();
@@ -80,6 +84,9 @@ function enterApp(withTransition = false) {
     navigateTo('leave-approvals');
     if (targetCode) openLeaveApprovalDetailByCode(targetCode);
     window.history.replaceState({}, document.title, window.location.pathname);
+  } else if (targetPage === 'project-docs' && isManager) {
+    navigateTo('project-docs');
+    window.history.replaceState({}, document.title, window.location.pathname);
   } else if (targetPage === 'notifications') {
     navigateTo('notifications');
     window.history.replaceState({}, document.title, window.location.pathname);
@@ -96,13 +103,15 @@ function toggleSidebar(open) {
 function navigateTo(page, forceReload = false) {
   toggleSidebar(false);
 
-  if (page === 'leave-approvals' && !(currentUser && currentUser.roles && currentUser.roles.quanLy)) {
-    showToast('Bạn không có quyền truy cập chức năng Phê duyệt nghỉ phép.', 'error');
+  const isManager = Boolean(currentUser && currentUser.roles && currentUser.roles.quanLy);
+  if ((page === 'leave-approvals' || page === 'project-docs') && !isManager) {
+    showToast('Bạn không có quyền truy cập chức năng này.', 'error');
     return navigateTo('dashboard');
   }
 
   const titles = {
     'dashboard': 'Trang cá nhân',
+    'project-docs': 'Hồ sơ dự án',
     'payments': 'Thanh toán chi phí',
     'contracts': 'Hợp đồng lao động',
     'leaves': 'Nghỉ phép',
@@ -112,7 +121,7 @@ function navigateTo(page, forceReload = false) {
   };
   document.getElementById('page-title').textContent = titles[page] || 'Trang cá nhân';
 
-  ['dashboard', 'payments', 'contracts', 'leaves', 'leave-approvals', 'notifications', 'change-password'].forEach(p => {
+  ['dashboard', 'project-docs', 'payments', 'contracts', 'leaves', 'leave-approvals', 'notifications', 'change-password'].forEach(p => {
     const el = document.getElementById(`page-${p}`);
     if (el) el.classList.toggle('hidden', p !== page);
   });
@@ -125,6 +134,9 @@ function navigateTo(page, forceReload = false) {
 
   if (page === 'dashboard' && (!loadedPages.dashboard || forceReload)) {
     loadDashboardData();
+  }
+  if (page === 'project-docs' && (!loadedPages.projectDocs || forceReload)) {
+    loadProjectDocsPage(forceReload);
   }
   if (page === 'payments' && (!loadedPages.payments || forceReload)) {
     loadBankList();

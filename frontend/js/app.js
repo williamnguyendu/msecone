@@ -23,6 +23,7 @@ async function loadHtmlPartials() {
   if (typeof initLoginTheme === 'function') initLoginTheme();
   initAuthHandlers();
   initProfileDocsHandlers();
+  initProjectDocsHandlers();
   initPaymentHandlers();
   initLeaveHandlers();
   initLeaveApprovalHandlers();
