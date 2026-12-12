@@ -111,7 +111,7 @@ async function loadLeavesPage(page = 1) {
       if (!leaveState.eventMap[ev.dateISO]) leaveState.eventMap[ev.dateISO] = [];
       leaveState.eventMap[ev.dateISO].push(ev);
       const loai = String(ev.LoaiSuKien || '').trim().toLowerCase();
-      if (loai === 'nghỉ lễ' || loai === 'ngày lễ') leaveState.holidaySet.add(ev.dateISO);
+      if (loai === 'ngày lễ' || loai === 'nghỉ lễ') leaveState.holidaySet.add(ev.dateISO);
     });
 
     const phepNamNay = Number(((Number(res.quota.tongDuocCap) || 0) + (Number(res.quota.thamNien) || 0)).toFixed(2));
@@ -125,7 +125,7 @@ async function loadLeavesPage(page = 1) {
     document.getElementById('leave-quota-used').textContent = `${res.quota.daNghi} ngày`;
 
     document.getElementById('leave-pending-count').textContent = res.pendingCount;
-    document.getElementById('leave-quota-pending-days').textContent = `${res.pendingTotalDays ?? res.quota.choDuyet} ngày`;
+    document.getElementById('leave-quota-pending-days').textContent = `${res.quota.choDuyet} ngày`;
 
     document.getElementById('leave-cal-year-label').textContent = res.calendarYear;
     const nowMonth = new Date().getMonth() + 1;
@@ -251,17 +251,18 @@ async function openLeaveLogsModal() {
 
     tbody.innerHTML = logs.map(item => {
       const loai = String(item.LoaiBienDong || '').trim();
-      const isDeduct = /^trừ/i.test(loai);
-      const isAdd = /^cộng/i.test(loai);
-      const absDays = Math.abs(Number(item.SoNgayBienDong) || 0);
+      const rawVal = Number(item.SoNgayBienDong) || 0;
+      const isDeduct = rawVal < 0 || /^trừ|^hết hạn/i.test(loai);
+      const isAdd = rawVal > 0 && !isDeduct;
+      const absDays = Math.abs(rawVal);
 
       let rowCls = 'hover:bg-slate-50 text-slate-700';
       let daysText = `${absDays} ngày`;
 
-      if (isDeduct) {
+      if (isDeduct && absDays > 0) {
         rowCls = 'bg-rose-50/80 text-rose-700 hover:bg-rose-100/70';
         daysText = `-${absDays} ngày`;
-      } else if (isAdd) {
+      } else if (isAdd && absDays > 0) {
         rowCls = 'bg-emerald-50/80 text-emerald-700 hover:bg-emerald-100/70';
         daysText = `+${absDays} ngày`;
       }
@@ -379,21 +380,23 @@ async function confirmCancelLeave() {
   const item = leaveState.selectedItem;
   if (!item) return;
 
-  closeLeaveCancelConfirmModal();
-  showLoading(true, 'Đang huỷ đơn nghỉ phép...', 'Đang cập nhật trạng thái và số ngày phép chờ duyệt');
+  await runWithActionLock(`cancel-leave:${item.MaDonXinNghiPhep}`, null, async () => {
+    closeLeaveCancelConfirmModal();
+    showLoading(true, 'Đang huỷ đơn nghỉ phép...', 'Đang cập nhật trạng thái và hoàn trả ngày phép');
 
-  try {
-    const res = await callAPI('cancelLeaveRequest', { maDon: item.MaDonXinNghiPhep });
-    showLoading(false);
-    if (!res.success) return showToast(res.message, 'error');
+    try {
+      const res = await callAPI('cancelLeaveRequest', { maDon: item.MaDonXinNghiPhep });
+      showLoading(false);
+      if (!res.success) return showToast(res.message, 'error');
 
-    showToast(res.message, 'success');
-    closeLeaveDetailModal();
-    loadLeavesPage(leaveState.currentPage);
-  } catch {
-    showLoading(false);
-    showToast('Lỗi kết nối khi huỷ đơn nghỉ phép.', 'error');
-  }
+      showToast(res.message, 'success');
+      closeLeaveDetailModal();
+      loadLeavesPage(leaveState.currentPage);
+    } catch {
+      showLoading(false);
+      showToast('Lỗi kết nối khi huỷ đơn nghỉ phép.', 'error');
+    }
+  });
 }
 
 /* ---------- POPUP XEM QUY TRÌNH XỬ LÝ NGHỈ PHÉP ---------- */
@@ -662,7 +665,10 @@ function recalculateLeaveSelection() {
     endSessionWrap.classList.remove('opacity-50', 'pointer-events-none');
   }
 
+  const expISO = leaveState.quota ? leaveState.quota.ngayHetHanPhepTonISO : '';
   let totalDays = 0;
+  let eligibleCarryOverDays = 0;
+
   if (sISO && eISO) {
     const startD = parseISOToDate(sISO);
     const endD = parseISOToDate(eISO);
@@ -674,14 +680,17 @@ function recalculateLeaveSelection() {
       const isOff = (dow === 0 || dow === 6 || leaveState.holidaySet.has(iso));
 
       if (!isOff) {
+        let weight = 1;
         if (isSingleDay) {
-          totalDays += (leaveFormState.startSession === 'Nguyên ngày') ? 1 : 0.5;
+          weight = (leaveFormState.startSession === 'Nguyên ngày') ? 1 : 0.5;
         } else if (iso === sISO) {
-          totalDays += (leaveFormState.startSession === 'Nguyên ngày') ? 1 : 0.5;
+          weight = (leaveFormState.startSession === 'Nguyên ngày') ? 1 : 0.5;
         } else if (iso === eISO) {
-          totalDays += (leaveFormState.endSession === 'Nguyên ngày') ? 1 : 0.5;
-        } else {
-          totalDays += 1;
+          weight = (leaveFormState.endSession === 'Nguyên ngày') ? 1 : 0.5;
+        }
+        totalDays += weight;
+        if (!expISO || iso <= expISO) {
+          eligibleCarryOverDays += weight;
         }
       }
       cur.setDate(cur.getDate() + 1);
@@ -689,6 +698,7 @@ function recalculateLeaveSelection() {
   }
 
   totalDays = Number(totalDays.toFixed(2));
+  eligibleCarryOverDays = Number(eligibleCarryOverDays.toFixed(2));
   leaveFormState.calculatedDays = totalDays;
   document.getElementById('lv-calc-total-days').textContent = `${totalDays} ngày`;
 
@@ -705,27 +715,21 @@ function recalculateLeaveSelection() {
     }
   }
 
-  const isAnnual = selectedType && (
-    String(selectedType.MaLoaiPhep || '').trim().toUpperCase() === 'PHEPNAM' ||
-    String(selectedType.MaLoaiPhep || '').trim() === 'Nghỉ phép năm'
-  );
-
-  if (isAnnual && leaveState.quota) {
+  if (selectedType && selectedType.TruQuyPhepNam && leaveState.quota) {
     const q = leaveState.quota;
-    const todayISO = toISOFromDate(new Date());
-    const expISO = q.ngayHetHanPhepTonISO;
-    const checkDateISO = sISO || todayISO;
-    const phepTonUsable = (q.phepTon > 0 && (!expISO || todayISO <= expISO || checkDateISO <= expISO)) ? q.phepTon : 0;
-    const available = Math.max(0, Number((q.tongDuocCap + q.thamNien - q.daNghi - q.choDuyet + phepTonUsable).toFixed(2)));
-    const remaining = Number((available - totalDays).toFixed(2));
+    const deductCarryOver = Number(Math.min(q.phepTon, eligibleCarryOverDays).toFixed(2));
+    const deductCurrentYear = Number(Math.max(0, totalDays - deductCarryOver).toFixed(2));
+    const availableCurrentYear = Math.max(0, Number((q.tongDuocCap + q.thamNien - q.daNghi - q.choDuyet).toFixed(2)));
+    const availableForThisRequest = Number((availableCurrentYear + deductCarryOver).toFixed(2));
+    const remaining = Number((availableForThisRequest - totalDays).toFixed(2));
 
-    document.getElementById('lv-annual-available').textContent = `${available} ngày`;
+    document.getElementById('lv-annual-available').textContent = `${availableForThisRequest} ngày`;
     document.getElementById('lv-annual-remaining').textContent = `${remaining} ngày`;
     document.getElementById('lv-annual-remaining').className = `text-base font-extrabold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
     annualBox.classList.remove('hidden');
 
-    if (!errMsg && totalDays > available) {
-      errMsg = `Số ngày xin nghỉ (${totalDays} ngày) vượt quá số phép năm khả dụng (${available} ngày).`;
+    if (!errMsg && deductCurrentYear > availableCurrentYear) {
+      errMsg = `Số ngày xin nghỉ (${totalDays} ngày) vượt quá số phép khả dụng (${availableForThisRequest} ngày).`;
     }
   } else {
     annualBox.classList.add('hidden');
@@ -785,54 +789,56 @@ function initLeaveHandlers() {
     createForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      if (!leaveFormState.selectedType) {
-        return showToast('Vui lòng chọn Loại phép từ danh sách gợi ý.', 'error');
-      }
-      if (!leaveFormState.startDateISO) {
-        return showToast('Vui lòng chọn ngày nghỉ trên lịch.', 'error');
-      }
-      if (!leaveFormState.isValid) {
-        return showToast(leaveFormState.validationMsg || 'Thông tin ngày nghỉ chưa hợp lệ.', 'error');
-      }
+      await runWithActionLock('create-leave', createForm, async () => {
+        if (!leaveFormState.selectedType) {
+          return showToast('Vui lòng chọn Loại phép từ danh sách gợi ý.', 'error');
+        }
+        if (!leaveFormState.startDateISO) {
+          return showToast('Vui lòng chọn ngày nghỉ trên lịch.', 'error');
+        }
+        if (!leaveFormState.isValid) {
+          return showToast(leaveFormState.validationMsg || 'Thông tin ngày nghỉ chưa hợp lệ.', 'error');
+        }
 
-      const fileInput = document.getElementById('lv-form-file');
-      if (leaveFormState.selectedType.DinhKemMinhChung && (!fileInput.files || !fileInput.files.length)) {
-        return showToast('Loại phép này bắt buộc phải đính kèm file minh chứng.', 'error');
-      }
+        const fileInput = document.getElementById('lv-form-file');
+        if (leaveFormState.selectedType.DinhKemMinhChung && (!fileInput.files || !fileInput.files.length)) {
+          return showToast('Loại phép này bắt buộc phải đính kèm file minh chứng.', 'error');
+        }
 
-      const noiDung = document.getElementById('lv-form-content').value.trim();
-      if (!noiDung) return showToast('Vui lòng nhập nội dung xin nghỉ phép.', 'error');
+        const noiDung = document.getElementById('lv-form-content').value.trim();
+        if (!noiDung) return showToast('Vui lòng nhập nội dung xin nghỉ phép.', 'error');
 
-      showLoading(true, 'Đang tạo đơn xin nghỉ phép...', 'Đang lưu thông tin và cập nhật quỹ phép năm');
-      try {
-        const fileObj = leaveFormState.selectedType.DinhKemMinhChung
-          ? await readFileAsBase64(fileInput)
-          : null;
+        showLoading(true, 'Đang tạo đơn xin nghỉ phép...', 'Đang lưu thông tin và cập nhật quỹ phép năm');
+        try {
+          const fileObj = leaveFormState.selectedType.DinhKemMinhChung
+            ? await readFileAsBase64(fileInput)
+            : null;
 
-        const eISO = leaveFormState.endDateISO || leaveFormState.startDateISO;
-        const res = await callAPI('createLeaveRequest', {
-          maDonXinNghiPhep: document.getElementById('lv-form-code').value,
-          maDanhMucPhep: leaveFormState.selectedType.MaDanhMucPhep,
-          ngayBatDauNghi: formatVNFromISO(leaveFormState.startDateISO),
-          ngayKetThucNghi: formatVNFromISO(eISO),
-          ngayBatDauLoaiNghi: leaveFormState.startSession,
-          ngayKetThucLoaiNghi: leaveFormState.endSession,
-          tongSoNgayNghiThucTe: leaveFormState.calculatedDays,
-          noiDungNghi: noiDung,
-          nhanVienNhanBanGiao: document.getElementById('lv-form-handover').value,
-          file: fileObj
-        });
+          const eISO = leaveFormState.endDateISO || leaveFormState.startDateISO;
+          const res = await callAPI('createLeaveRequest', {
+            maDonXinNghiPhep: document.getElementById('lv-form-code').value,
+            maDanhMucPhep: leaveFormState.selectedType.MaDanhMucPhep,
+            ngayBatDauNghi: formatVNFromISO(leaveFormState.startDateISO),
+            ngayKetThucNghi: formatVNFromISO(eISO),
+            ngayBatDauLoaiNghi: leaveFormState.startSession,
+            ngayKetThucLoaiNghi: leaveFormState.endSession,
+            tongSoNgayNghiThucTe: leaveFormState.calculatedDays,
+            noiDungNghi: noiDung,
+            nhanVienNhanBanGiao: document.getElementById('lv-form-handover').value,
+            file: fileObj
+          });
 
-        showLoading(false);
-        if (!res.success) return showToast(res.message, 'error');
+          showLoading(false);
+          if (!res.success) return showToast(res.message, 'error');
 
-        showToast(res.message, 'success');
-        closeCreateLeaveModal();
-        loadLeavesPage(1);
-      } catch {
-        showLoading(false);
-        showToast('Lỗi kết nối khi tạo đơn nghỉ phép.', 'error');
-      }
+          showToast(res.message, 'success');
+          closeCreateLeaveModal();
+          loadLeavesPage(1);
+        } catch {
+          showLoading(false);
+          showToast('Lỗi kết nối khi tạo đơn nghỉ phép.', 'error');
+        }
+      });
     });
   }
 }

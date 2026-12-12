@@ -125,8 +125,9 @@ function renderCccdBox() {
 
   boxEl.className = `bg-white rounded-2xl border shadow-sm p-6 space-y-5 transition ${expInfo.cardClass || 'border-slate-200/80'}`;
 
+  const approverNote = cccd && cccd.HoTen_NguoiPheDuyet ? ` • Người duyệt: ${cccd.HoTen_NguoiPheDuyet}` : '';
   document.getElementById('cccd-updated-at').textContent = cccd && cccd.NgayCapNhat
-    ? `Cập nhật lần cuối: ${cccd.NgayCapNhat}`
+    ? `Cập nhật lần cuối: ${cccd.NgayCapNhat}${approverNote}`
     : 'Chưa có thông tin trên hệ thống';
 
   document.getElementById('cccd-status-badges').innerHTML =
@@ -281,44 +282,46 @@ function closeCccdCropModal() {
 
 async function confirmCccdCropUpload() {
   if (!profileDocsState.cropper) return;
-
-  const canvas = profileDocsState.cropper.getCroppedCanvas({
-    maxWidth: 1600,
-    maxHeight: 1600,
-    imageSmoothingQuality: 'high'
-  });
-  if (!canvas) return showToast('Không thể xử lý ảnh.', 'error');
-
-  const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-  const base64 = dataUrl.split(',')[1];
   const side = profileDocsState.cropSide;
 
-  const noExp = document.getElementById('cccd-no-expiry').checked;
-  const isoExpiry = noExp ? '' : document.getElementById('cccd-expiry-date').value;
-  const vnExpiry = isoExpiry ? formatVNFromISO(isoExpiry) : '';
-
-  closeCccdCropModal();
-  showLoading(true, `Đang tải lên ảnh CCCD mặt ${side === 1 ? 'trước' : 'sau'}...`, 'Hệ thống đang lưu ảnh lên Google Drive');
-
-  try {
-    const res = await callAPI('uploadCccdSide', {
-      side,
-      ngayHetHan: vnExpiry,
-      file: {
-        name: `CCCD_Mat${side === 1 ? 'Truoc' : 'Sau'}.jpg`,
-        mimeType: 'image/jpeg',
-        base64
-      }
+  await runWithActionLock(`upload-cccd:${side}`, null, async () => {
+    const canvas = profileDocsState.cropper.getCroppedCanvas({
+      maxWidth: 1600,
+      maxHeight: 1600,
+      imageSmoothingQuality: 'high'
     });
-    showLoading(false);
-    if (!res.success) return showToast(res.message, 'error');
+    if (!canvas) return showToast('Không thể xử lý ảnh.', 'error');
 
-    showToast(res.message, 'success');
-    loadPersonalDocsTab();
-  } catch {
-    showLoading(false);
-    showToast('Lỗi kết nối khi tải ảnh CCCD.', 'error');
-  }
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+    const base64 = dataUrl.split(',')[1];
+
+    const noExp = document.getElementById('cccd-no-expiry').checked;
+    const isoExpiry = noExp ? '' : document.getElementById('cccd-expiry-date').value;
+    const vnExpiry = isoExpiry ? formatVNFromISO(isoExpiry) : '';
+
+    closeCccdCropModal();
+    showLoading(true, `Đang tải lên ảnh CCCD mặt ${side === 1 ? 'trước' : 'sau'}...`, 'Hệ thống đang lưu ảnh lên Google Drive');
+
+    try {
+      const res = await callAPI('uploadCccdSide', {
+        side,
+        ngayHetHan: vnExpiry,
+        file: {
+          name: `CCCD_Mat${side === 1 ? 'Truoc' : 'Sau'}.jpg`,
+          mimeType: 'image/jpeg',
+          base64
+        }
+      });
+      showLoading(false);
+      if (!res.success) return showToast(res.message, 'error');
+
+      showToast(res.message, 'success');
+      loadPersonalDocsTab();
+    } catch {
+      showLoading(false);
+      showToast('Lỗi kết nối khi tải ảnh CCCD.', 'error');
+    }
+  });
 }
 
 function previewCccdImage(side) {
@@ -334,22 +337,25 @@ async function submitCccdForApproval() {
     return showToast('Vui lòng tải lên đầy đủ cả Mặt trước và Mặt sau Căn cước công dân.', 'error');
   }
 
-  const noExp = document.getElementById('cccd-no-expiry').checked;
-  const isoExpiry = noExp ? '' : document.getElementById('cccd-expiry-date').value;
-  const vnExpiry = isoExpiry ? formatVNFromISO(isoExpiry) : '';
+  const submitBtn = document.getElementById('btn-submit-cccd');
+  await runWithActionLock('submit-cccd', submitBtn, async () => {
+    const noExp = document.getElementById('cccd-no-expiry').checked;
+    const isoExpiry = noExp ? '' : document.getElementById('cccd-expiry-date').value;
+    const vnExpiry = isoExpiry ? formatVNFromISO(isoExpiry) : '';
 
-  showLoading(true, 'Đang gửi yêu cầu phê duyệt...', 'Cập nhật thông tin Căn cước công dân');
-  try {
-    const res = await callAPI('submitCccdApproval', { ngayHetHan: vnExpiry });
-    showLoading(false);
-    if (!res.success) return showToast(res.message, 'error');
+    showLoading(true, 'Đang gửi yêu cầu phê duyệt...', 'Cập nhật thông tin Căn cước công dân');
+    try {
+      const res = await callAPI('submitCccdApproval', { ngayHetHan: vnExpiry });
+      showLoading(false);
+      if (!res.success) return showToast(res.message, 'error');
 
-    showToast(res.message, 'success');
-    loadPersonalDocsTab();
-  } catch {
-    showLoading(false);
-    showToast('Lỗi kết nối khi gửi yêu cầu phê duyệt.', 'error');
-  }
+      showToast(res.message, 'success');
+      loadPersonalDocsTab();
+    } catch {
+      showLoading(false);
+      showToast('Lỗi kết nối khi gửi yêu cầu phê duyệt.', 'error');
+    }
+  });
 }
 
 /* ---------- RENDER DANH SÁCH GIẤY TỜ CÁ NHÂN KHÁC ---------- */
@@ -388,6 +394,7 @@ function renderOtherDocsList() {
         <div class="flex flex-wrap items-center gap-2 text-xs">
           ${expInfo.badgeHtml}
           <span class="text-[11px] text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(doc.NgayCapNhat || '--')}</span>
+          ${doc.HoTen_NguoiPheDuyet ? `<span class="text-[11px] text-slate-500"><i class="fa-solid fa-user-check mr-1 text-emerald-600"></i>${escapeHTML(doc.HoTen_NguoiPheDuyet)}</span>` : ''}
         </div>
 
         ${doc.GhiChu ? `<div class="text-xs text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-100"><i class="fa-solid fa-comment-dots mr-1"></i>${escapeHTML(doc.GhiChu)}</div>` : ''}
@@ -531,19 +538,21 @@ async function confirmDeletePersonalDoc() {
   const doc = profileDocsState.deletingDoc;
   if (!doc) return;
 
-  closeDeleteDocConfirmModal();
-  showLoading(true, 'Đang xoá giấy tờ...', 'Đang xoá dữ liệu và file đính kèm trên Google Drive');
-  try {
-    const res = await callAPI('deletePersonalDoc', { maGiayTo: doc.MaGiayTo });
-    showLoading(false);
-    if (!res.success) return showToast(res.message, 'error');
+  await runWithActionLock(`delete-doc:${doc.MaGiayTo}`, null, async () => {
+    closeDeleteDocConfirmModal();
+    showLoading(true, 'Đang xoá giấy tờ...', 'Đang xoá dữ liệu và file đính kèm trên Google Drive');
+    try {
+      const res = await callAPI('deletePersonalDoc', { maGiayTo: doc.MaGiayTo });
+      showLoading(false);
+      if (!res.success) return showToast(res.message, 'error');
 
-    showToast(res.message, 'success');
-    loadPersonalDocsTab();
-  } catch {
-    showLoading(false);
-    showToast('Lỗi kết nối khi xoá giấy tờ.', 'error');
-  }
+      showToast(res.message, 'success');
+      loadPersonalDocsTab();
+    } catch {
+      showLoading(false);
+      showToast('Lỗi kết nối khi xoá giấy tờ.', 'error');
+    }
+  });
 }
 
 function initProfileDocsHandlers() {
@@ -563,47 +572,50 @@ function initProfileDocsHandlers() {
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const loaiGiayTo = document.getElementById('doc-type-input').value.trim();
-      if (!PROFILE_DOC_TYPES.includes(loaiGiayTo)) {
-        return showToast('Vui lòng chọn Loại giấy tờ từ danh sách gợi ý.', 'error');
-      }
 
-      const fileInput = document.getElementById('doc-file-input');
-      const hasNewFile = fileInput.files && fileInput.files.length > 0;
-      const hasExistingFile = Boolean(profileDocsState.editingDoc && profileDocsState.editingDoc.FileSo1);
+      await runWithActionLock('save-other-doc', form, async () => {
+        const loaiGiayTo = document.getElementById('doc-type-input').value.trim();
+        if (!PROFILE_DOC_TYPES.includes(loaiGiayTo)) {
+          return showToast('Vui lòng chọn Loại giấy tờ từ danh sách gợi ý.', 'error');
+        }
 
-      if (!hasExistingFile && !hasNewFile) {
-        return showToast('Vui lòng đính kèm file giấy tờ (tối đa 10MB).', 'error');
-      }
+        const fileInput = document.getElementById('doc-file-input');
+        const hasNewFile = fileInput.files && fileInput.files.length > 0;
+        const hasExistingFile = Boolean(profileDocsState.editingDoc && profileDocsState.editingDoc.FileSo1);
 
-      if (hasNewFile && fileInput.files[0].size > 10 * 1024 * 1024) {
-        return showToast('Kích thước file đính kèm không được vượt quá 10MB.', 'error');
-      }
+        if (!hasExistingFile && !hasNewFile) {
+          return showToast('Vui lòng đính kèm file giấy tờ (tối đa 10MB).', 'error');
+        }
 
-      const noExp = document.getElementById('doc-no-expiry-checkbox').checked;
-      const isoExp = noExp ? '' : document.getElementById('doc-expiry-input').value;
-      const vnExp = isoExp ? formatVNFromISO(isoExp) : '';
+        if (hasNewFile && fileInput.files[0].size > 10 * 1024 * 1024) {
+          return showToast('Kích thước file đính kèm không được vượt quá 10MB.', 'error');
+        }
 
-      showLoading(true, 'Đang lưu thông tin giấy tờ...', 'Đang tải file lên và gửi yêu cầu phê duyệt');
-      try {
-        const fileObj = hasNewFile ? await readFileAsBase64(fileInput) : null;
-        const res = await callAPI('savePersonalDoc', {
-          maGiayTo: profileDocsState.editingDoc ? profileDocsState.editingDoc.MaGiayTo : '',
-          loaiGiayTo,
-          moTa: document.getElementById('doc-desc-input').value.trim(),
-          ngayHetHan: vnExp,
-          file: fileObj
-        });
-        showLoading(false);
-        if (!res.success) return showToast(res.message, 'error');
+        const noExp = document.getElementById('doc-no-expiry-checkbox').checked;
+        const isoExp = noExp ? '' : document.getElementById('doc-expiry-input').value;
+        const vnExp = isoExp ? formatVNFromISO(isoExp) : '';
 
-        showToast(res.message, 'success');
-        closeOtherDocModal();
-        loadPersonalDocsTab();
-      } catch {
-        showLoading(false);
-        showToast('Lỗi kết nối khi lưu giấy tờ cá nhân.', 'error');
-      }
+        showLoading(true, 'Đang lưu thông tin giấy tờ...', 'Đang tải file lên và gửi yêu cầu phê duyệt');
+        try {
+          const fileObj = hasNewFile ? await readFileAsBase64(fileInput) : null;
+          const res = await callAPI('savePersonalDoc', {
+            maGiayTo: profileDocsState.editingDoc ? profileDocsState.editingDoc.MaGiayTo : '',
+            loaiGiayTo,
+            moTa: document.getElementById('doc-desc-input').value.trim(),
+            ngayHetHan: vnExp,
+            file: fileObj
+          });
+          showLoading(false);
+          if (!res.success) return showToast(res.message, 'error');
+
+          showToast(res.message, 'success');
+          closeOtherDocModal();
+          loadPersonalDocsTab();
+        } catch {
+          showLoading(false);
+          showToast('Lỗi kết nối khi lưu giấy tờ cá nhân.', 'error');
+        }
+      });
     });
   }
 }

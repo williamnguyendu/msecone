@@ -44,7 +44,10 @@ function renderNotificationDropdown() {
       class="p-3.5 cursor-pointer hover:bg-sky-50/70 transition flex items-start gap-2.5 ${n.DaDoc ? 'bg-white' : 'bg-sky-50/40'}">
       <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.DaDoc ? 'bg-transparent' : 'bg-sky-500'}"></span>
       <div class="min-w-0 flex-1">
-        <div class="text-xs font-bold text-slate-800 truncate">${escapeHTML(n.TieuDe)}</div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-800 truncate">${escapeHTML(n.TieuDe)}</span>
+          ${n.LoaiThongBao ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 shrink-0">${escapeHTML(n.LoaiThongBao)}</span>` : ''}
+        </div>
         <div class="text-xs text-slate-600 mt-0.5 line-clamp-2 leading-relaxed">${escapeHTML(n.NoiDung)}</div>
         <div class="text-[10px] text-slate-400 mt-1"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(n.ThoiGianTao)}</div>
       </div>
@@ -148,7 +151,10 @@ async function loadNotificationsPage(page = 1) {
         <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${n.DaDoc ? 'bg-slate-200' : 'bg-sky-500 ring-4 ring-sky-100'}"></span>
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-sm font-bold text-slate-800">${escapeHTML(n.TieuDe)}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-800">${escapeHTML(n.TieuDe)}</span>
+              ${n.LoaiThongBao ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">${escapeHTML(n.LoaiThongBao)}</span>` : ''}
+            </div>
             <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${escapeHTML(n.ThoiGianTao)}</span>
           </div>
           <p class="text-sm text-slate-600 mt-1 leading-relaxed">${escapeHTML(n.NoiDung)}</p>

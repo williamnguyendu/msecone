@@ -1,5 +1,5 @@
 /**
- * Bộ tiện ích chống Stored XSS & làm sạch URL dùng chung toàn hệ thống
+ * Bộ tiện ích chống Stored XSS, làm sạch URL & khoá chống bấm đúp (Race Condition UI)
  */
 function escapeHTML(val) {
   if (val === null || val === undefined) return '';
@@ -27,7 +27,6 @@ function sanitizeUrl(url, allowRelativeQuery = false) {
   const raw = String(url).trim();
   if (!raw) return '#';
 
-  // Cho phép tham số điều hướng nội bộ dạng ?page=...&code=...
   if (allowRelativeQuery && raw.startsWith('?') && !raw.startsWith('//')) {
     return raw;
   }
@@ -61,7 +60,29 @@ function sanitizeImageUrl(url) {
   return '';
 }
 
-// Tự động bọc kiểm tra an toàn URL cho modal xem trước tài liệu dùng chung
+const _inFlightActionLocks = new Set();
+
+async function runWithActionLock(lockKey, triggerEl, asyncFn) {
+  if (_inFlightActionLocks.has(lockKey)) return;
+  _inFlightActionLocks.add(lockKey);
+
+  let btn = null;
+  if (triggerEl) {
+    btn = triggerEl.tagName === 'FORM'
+      ? triggerEl.querySelector('button[type="submit"]')
+      : triggerEl;
+  }
+  const prevDisabled = btn ? btn.disabled : false;
+  if (btn) btn.disabled = true;
+
+  try {
+    return await asyncFn();
+  } finally {
+    _inFlightActionLocks.delete(lockKey);
+    if (btn) btn.disabled = prevDisabled;
+  }
+}
+
 (function wrapGlobalFilePreview() {
   if (typeof window.openFilePreview === 'function') {
     const origOpenFilePreview = window.openFilePreview;
