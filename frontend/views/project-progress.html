@@ -1,0 +1,308 @@
+<!-- PAGE: TIẾN ĐỘ THANH TOÁN DỰ ÁN -->
+<div id="page-project-progress" class="hidden space-y-6">
+
+  <!-- VIEW 1: DANH SÁCH CÁC BOX DỰ ÁN -->
+  <div id="pp-view-projects" class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h3 class="text-xl font-extrabold text-slate-800">Tiến độ thanh toán</h3>
+        <p class="text-sm text-slate-500">Theo dõi tổng quan tiến độ doanh thu và chi phí của các dự án được phân quyền</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative w-full sm:w-72">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="pp-project-search" type="text" oninput="filterProgressProjectCards(this.value)" placeholder="Tìm tên hoặc mã dự án..."
+            class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100" />
+        </div>
+        <button type="button" onclick="loadProjectProgressPage(true)" title="Làm mới dữ liệu"
+          class="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-sky-50 text-slate-600 hover:text-sky-700 flex items-center justify-center shrink-0 transition">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="pp-projects-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="col-span-full py-10 text-center text-sm text-slate-400">Đang tải tiến độ các dự án...</div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: CHI TIẾT TIẾN ĐỘ DỰ ÁN (2 TAB: TIẾN ĐỘ THU & TIẾN ĐỘ CHI) -->
+  <div id="pp-view-project-detail" class="hidden space-y-5">
+    <!-- Thanh tiêu đề dự án -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5 min-w-0">
+        <button type="button" onclick="backToProgressProjectList()"
+          class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-sky-50 hover:text-sky-700 text-slate-600 text-xs font-bold shrink-0 transition">
+          <i class="fa-solid fa-arrow-left mr-1.5"></i>Danh sách dự án
+        </button>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="pp-proj-code" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-sky-100 text-sky-700">--</span>
+            <span id="pp-proj-status"></span>
+          </div>
+          <h3 id="pp-proj-name" class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1">--</h3>
+          <p id="pp-proj-desc" class="text-xs sm:text-sm text-slate-500 mt-0.5">--</p>
+        </div>
+      </div>
+
+      <!-- 2 TAB: TIẾN ĐỘ THU / TIẾN ĐỘ CHI -->
+      <div class="bg-slate-100 p-1.5 rounded-xl inline-flex shrink-0 self-start lg:self-center">
+        <button type="button" onclick="switchProgressDetailTab('income')" data-pp-tab="income"
+          class="pp-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-trend-up"></i>
+          <span>Tiến độ thu</span>
+          <span id="pp-tab-income-count" class="px-1.5 py-0.2 rounded-full text-[11px] bg-white/25">0</span>
+        </button>
+        <button type="button" onclick="switchProgressDetailTab('expense')" data-pp-tab="expense"
+          class="pp-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-rose-700 transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-trend-down"></i>
+          <span>Tiến độ chi</span>
+          <span id="pp-tab-expense-count" class="px-1.5 py-0.2 rounded-full text-[11px] bg-slate-200 text-slate-700">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BOX ĐẦU TIÊN: TỔNG QUAN TIẾN ĐỘ THU / TIẾN ĐỘ CHI CỠ LỚN -->
+    <div id="pp-summary-box" class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm"></div>
+
+    <!-- TIMELINE CHI TIẾT CÁC ĐỢT THU / CHI -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <span id="pp-timeline-icon" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <i class="fa-solid fa-timeline"></i>
+          </span>
+          <div>
+            <h4 id="pp-timeline-title" class="font-extrabold text-slate-800 text-base">Lịch sử các đợt thu tiền</h4>
+            <p class="text-xs text-slate-500">Sắp xếp theo thời gian mới nhất trên cùng • Bấm vào từng đợt để xem chi tiết</p>
+          </div>
+        </div>
+        <span id="pp-timeline-count" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600">0 đợt</span>
+      </div>
+
+      <div id="pp-timeline-list" class="relative pl-6 sm:pl-8 before:content-[''] before:absolute before:left-2.5 sm:before:left-3.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 space-y-4">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHI TIẾT ĐỢT THU / ĐỢT CHI -->
+<div id="ppi-detail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+      <div class="flex items-center gap-3">
+        <div id="ppi-modal-icon" class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-money-bill-trend-up"></i>
+        </div>
+        <div>
+          <h3 id="ppi-modal-title" class="font-extrabold text-slate-800 text-base sm:text-lg">Chi tiết đợt thu tiền</h3>
+          <p id="ppi-modal-code" class="text-xs font-semibold text-sky-600">--</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeProgressItemModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+    </div>
+
+    <div class="space-y-3.5 text-sm">
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+        <div>
+          <div id="ppi-amount-label" class="text-xs text-slate-500 font-semibold">Số tiền thực thu</div>
+          <div id="ppi-amount-value" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0 ₫</div>
+        </div>
+        <div id="ppi-status-badge" class="shrink-0"></div>
+      </div>
+
+      <div class="p-3.5 rounded-xl border border-slate-100">
+        <div class="text-[11px] font-bold uppercase text-slate-400">Dự án</div>
+        <div id="ppi-project-name" class="font-bold text-slate-800 mt-0.5">--</div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div id="ppi-date-label" class="text-[11px] font-bold uppercase text-slate-400">Ngày thu tiền</div>
+          <div id="ppi-date-value" class="font-bold text-slate-800 mt-0.5">--</div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-100">
+          <div id="ppi-invoice-label" class="text-[11px] font-bold uppercase text-slate-400">Mã hoá đơn bán ra</div>
+          <div id="ppi-invoice-value" class="font-bold text-slate-800 mt-0.5">--</div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl border border-sky-100 bg-sky-50/40">
+        <div class="text-[11px] font-bold uppercase text-sky-700">Mã hồ sơ dự án</div>
+        <div id="ppi-hoso-wrap" class="mt-1">--</div>
+      </div>
+
+      <div class="p-3.5 rounded-xl border border-slate-100">
+        <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Ghi chú</div>
+        <div id="ppi-note" class="text-slate-600 text-xs leading-relaxed whitespace-pre-line">--</div>
+      </div>
+    </div>
+
+    <div class="flex justify-end pt-5 mt-5 border-t border-slate-100">
+      <button type="button" onclick="closeProgressItemModal()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold transition">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHI TIẾT HỒ SƠ DỰ ÁN (KHI BẤM VÀO MaHoSoDuAn TRÊN TIMELINE) -->
+<div id="pph-doc-modal" class="hidden fixed inset-0 z-[55] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] flex flex-col overflow-hidden border border-sky-100">
+    <!-- Header -->
+    <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 bg-white">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-folder-open"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 id="pph-header-code" class="font-extrabold text-sky-700 text-sm sm:text-base truncate">--</h3>
+            <span id="pph-header-status"></span>
+          </div>
+          <p id="pph-header-sub" class="text-xs text-slate-500 truncate">--</p>
+        </div>
+      </div>
+      <button type="button" onclick="closeProgressHoSoModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Body 2 cột -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-5 bg-slate-50/60">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Cột trái: Thông tin hồ sơ -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3.5 flex flex-col justify-between text-sm">
+          <div class="space-y-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Mã số hồ sơ / Mã hệ thống</div>
+              <div id="pph-ma-so" class="font-extrabold text-slate-800 text-base mt-0.5">--</div>
+              <div id="pph-ma-he-thong" class="text-xs text-slate-400 mt-0.5">--</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl border border-slate-100">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Loại hồ sơ</div>
+                <div id="pph-loai-ho-so" class="font-bold text-slate-800 mt-0.5">--</div>
+              </div>
+              <div class="p-3 rounded-xl border border-slate-100">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Phân loại</div>
+                <div id="pph-mua-ban" class="font-bold text-slate-800 mt-0.5">--</div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl border border-sky-100 bg-sky-50/40">
+              <div class="text-[11px] font-bold uppercase text-sky-700">Khách hàng / Đối tác</div>
+              <div id="pph-khdt-name" class="font-extrabold text-slate-800 mt-0.5">--</div>
+              <div id="pph-khdt-code" class="text-xs text-slate-400 mt-0.5">--</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl border border-slate-100">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Ngày ký</div>
+                <div id="pph-ngay-ky" class="font-bold text-slate-800 mt-0.5">--</div>
+              </div>
+              <div id="pph-expiry-box" class="p-3 rounded-xl border border-slate-100">
+                <div class="text-[11px] font-bold uppercase text-slate-400">Ngày hết hiệu lực</div>
+                <div id="pph-ngay-het-hieu-luc" class="font-bold text-slate-800 mt-0.5">--</div>
+                <div id="pph-expiry-badge" class="mt-1"></div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl border border-slate-100">
+              <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Mô tả hồ sơ</div>
+              <div id="pph-mo-ta" class="text-slate-700 leading-relaxed whitespace-pre-line">--</div>
+            </div>
+
+            <div class="p-3 rounded-xl border border-slate-100">
+              <div class="text-[11px] font-bold uppercase text-slate-400 mb-1">Ghi chú</div>
+              <div id="pph-ghi-chu" class="text-slate-600 text-xs leading-relaxed whitespace-pre-line">--</div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-sky-900"><i class="fa-solid fa-file-shield mr-1.5 text-sky-600"></i>File scan hồ sơ</span>
+                <span id="pph-scan-status" class="text-[11px] font-semibold text-sky-700">--</span>
+              </div>
+              <div id="pph-scan-actions" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-700"><i class="fa-solid fa-file-word mr-1.5 text-blue-600"></i>Bản mềm hồ sơ</span>
+                <span id="pph-soft-status" class="text-[11px] font-semibold text-slate-500">--</span>
+              </div>
+              <div id="pph-soft-actions" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải: Khung preview lớn -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm flex flex-col overflow-hidden min-h-[65vh]">
+          <div class="px-4 py-3 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div id="pph-preview-title" class="text-xs sm:text-sm font-extrabold text-slate-800">Xem trước File scan hồ sơ</div>
+              <div id="pph-preview-subtitle" class="text-[11px] text-slate-500">Tài liệu chính thức</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-pph-preview-scan" type="button" onclick="switchProgressHoSoPreview('scan')"
+                class="px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold transition">Bản scan</button>
+              <button id="btn-pph-preview-soft" type="button" onclick="switchProgressHoSoPreview('soft')"
+                class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-sky-50 text-xs font-bold transition">Bản mềm</button>
+              <a id="pph-preview-open-tab" href="#" target="_blank" rel="noopener"
+                class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+                <i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>Mở tab mới
+              </a>
+            </div>
+          </div>
+
+          <div class="flex-1 bg-slate-100 relative flex items-center justify-center">
+            <iframe id="pph-preview-iframe" src="" class="w-full h-full min-h-[60vh] border-0" allow="autoplay"></iframe>
+            <div id="pph-preview-empty" class="hidden text-center p-8 space-y-2">
+              <div class="w-14 h-14 rounded-2xl bg-white text-slate-400 flex items-center justify-center text-2xl mx-auto shadow-sm">
+                <i class="fa-regular fa-file-excel"></i>
+              </div>
+              <div class="text-sm font-bold text-slate-600">Chưa có tệp đính kèm để hiển thị</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL XÁC NHẬN MẬT KHẨU ĐỂ TẢI FILE SCAN TỪ POPUP HỒ SƠ -->
+<div id="ppd-download-pwd-modal" class="hidden fixed inset-0 z-[65] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-sky-100">
+    <div class="flex items-start gap-3.5 mb-4">
+      <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 text-lg">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <h4 class="font-extrabold text-slate-800 text-base">Xác thực mật khẩu tải tài liệu</h4>
+        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+          Vui lòng nhập mật khẩu đăng nhập của bạn để tải về bản scan <strong id="ppd-download-doc-label" class="text-sky-700"></strong>.
+        </p>
+      </div>
+    </div>
+
+    <form id="form-ppd-download-verify" class="space-y-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Mật khẩu tài khoản <span class="text-rose-500">*</span></label>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input id="ppd-download-pwd-input" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu đăng nhập..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeProgressHoSoDownloadModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Huỷ</button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-md shadow-sky-500/25 transition">
+          <i class="fa-solid fa-download mr-1.5"></i>Xác nhận & Tải về
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

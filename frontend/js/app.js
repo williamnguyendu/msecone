@@ -24,6 +24,7 @@ async function loadHtmlPartials() {
   initAuthHandlers();
   initProfileDocsHandlers();
   initProjectDocsHandlers();
+  initProjectProgressHandlers();
   initPaymentHandlers();
   initLeaveHandlers();
   initLeaveApprovalHandlers();

@@ -241,3 +241,28 @@ body {
     transform: scale(1);
   }
 }
+
+/* ==================== HIỆU ỨNG ÁNH SÁNG CHẠY TRÊN THANH TIẾN ĐỘ ==================== */
+.progress-shimmer-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.progress-shimmer-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.52) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-100%);
+  animation: progressLightSweep 2.1s ease-in-out infinite;
+}
+
+@keyframes progressLightSweep {
+  0% { transform: translateX(-100%); }
+  65%, 100% { transform: translateX(100%); }
+}

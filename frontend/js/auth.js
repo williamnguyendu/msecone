@@ -70,6 +70,10 @@ function logout(silent = false) {
   const tokenToRevoke = currentToken;
   localStorage.removeItem(SESSION_KEY);
   localStorage.removeItem(LAST_ACTIVITY_KEY);
+  try {
+    sessionStorage.removeItem('msec_active_page');
+    sessionStorage.removeItem('msec_active_profile_tab');
+  } catch {}
   currentUser = null;
   currentToken = null;
 
