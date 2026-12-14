@@ -13,47 +13,108 @@ window.DEFAULT_VN_BANKS = window.DEFAULT_VN_BANKS || [
   'SHB',
   'OCB',
   'MSB',
-  'Agribank'
+  'Agribank',
+  'Eximbank',
+  'SeABank',
+  'LPBank',
+  'Nam A Bank',
+  'ABBank'
 ];
 
-window.paymentState = Object.assign(window.paymentState || {}, {
-  banks: [...window.DEFAULT_VN_BANKS],
-  groups: [],
-  details: [],
-  activeFiscalYear: null,
-  statusFilter: 'ALL',
-  searchQuery: '',
-  currentPage: 1,
-  totalPages: 1,
-  pageSize: 20,
-  items: [],
-  selectedItem: null,
-  editingItem: null,
-  fileSlots: [
-    { mode: 'empty', existingUrl: '' },
-    { mode: 'empty', existingUrl: '' },
-    { mode: 'empty', existingUrl: '' }
-  ]
-});
+function getPaymentState() {
+  if (!window.paymentState || typeof window.paymentState !== 'object') {
+    window.paymentState = {};
+  }
+  const ps = window.paymentState;
+  if (!Array.isArray(ps.banks) || !ps.banks.length) {
+    ps.banks = [...window.DEFAULT_VN_BANKS];
+  }
+  if (!Array.isArray(ps.items)) ps.items = [];
+  if (!ps.statusFilter) ps.statusFilter = 'ALL';
+  if (typeof ps.searchQuery !== 'string') ps.searchQuery = '';
+  if (!ps.currentPage) ps.currentPage = 1;
+  if (!ps.totalPages) ps.totalPages = 1;
+  if (!ps.pageSize) ps.pageSize = 20;
+  if (!Array.isArray(ps.fileSlots) || ps.fileSlots.length !== 3) {
+    ps.fileSlots = [
+      { mode: 'empty', existingUrl: '' },
+      { mode: 'empty', existingUrl: '' },
+      { mode: 'empty', existingUrl: '' }
+    ];
+  }
+  return ps;
+}
 
 async function loadBankList() {
-  try {
-    const res = await fetch('./frontend/data/DS_nganhang.txt');
-    if (res.ok) {
-      const text = await res.text();
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length) {
-        paymentState.banks = lines;
-      }
-    }
-  } catch {}
+  const ps = getPaymentState();
+  const candidateUrls = [
+    './frontend/data/DS_nganhang.txt',
+    './data/DS_nganhang.txt',
+    'DS_nganhang.txt'
+  ];
 
-  const datalist = document.getElementById('pay-bank-datalist');
-  if (datalist) {
-    datalist.innerHTML = paymentState.banks
-      .map(b => `<option value="${escapeAttr(b)}"></option>`)
-      .join('');
+  for (const url of candidateUrls) {
+    try {
+      const res = await fetch(url);
+      if (res && res.ok) {
+        const text = await res.text();
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length) {
+          ps.banks = lines;
+          break;
+        }
+      }
+    } catch {}
   }
+}
+
+/* ==================== ĐỊNH DẠNG SỐ TIỀN HÀNG NGHÌN ==================== */
+function parsePaymentAmountRaw(val) {
+  const digits = String(val || '').replace(/\D/g, '');
+  return digits ? Number(digits) : 0;
+}
+
+function formatPaymentAmountDisplay(val) {
+  const num = parsePaymentAmountRaw(val);
+  return num > 0 ? num.toLocaleString('vi-VN') : '';
+}
+
+function onPaymentAmountInput(inputEl) {
+  const el = inputEl || document.getElementById('pay-form-amount');
+  if (!el) return;
+  el.value = formatPaymentAmountDisplay(el.value);
+}
+
+/* ==================== AUTOCOMPLETE NGÂN HÀNG ==================== */
+function renderBankSuggestions(query = '') {
+  const ps = getPaymentState();
+  const listEl = document.getElementById('pay-bank-suggestions');
+  if (!listEl) return;
+
+  const banksList = Array.isArray(ps.banks) && ps.banks.length ? ps.banks : window.DEFAULT_VN_BANKS;
+  const norm = removeAccents(String(query || '').trim().toLowerCase());
+  const matches = norm
+    ? banksList.filter(b => removeAccents(b.toLowerCase()).includes(norm))
+    : banksList;
+
+  if (!matches.length) {
+    listEl.innerHTML = '<li class="px-3.5 py-2.5 text-xs text-slate-400">Không tìm thấy ngân hàng phù hợp</li>';
+  } else {
+    listEl.innerHTML = matches.slice(0, 30).map(b => `
+      <li data-bank="${escapeAttr(b)}" onclick="selectPaymentBank(this.dataset.bank)"
+        class="px-3.5 py-2 text-sm text-slate-700 hover:bg-sky-50 hover:text-sky-700 font-medium cursor-pointer transition">
+        ${escapeHTML(b)}
+      </li>
+    `).join('');
+  }
+  listEl.classList.remove('hidden');
+}
+
+function selectPaymentBank(bankName) {
+  const input = document.getElementById('pay-form-bank');
+  if (input) input.value = bankName;
+  const listEl = document.getElementById('pay-bank-suggestions');
+  if (listEl) listEl.classList.add('hidden');
 }
 
 function getPaymentStatusBadge(status) {
@@ -71,6 +132,7 @@ function getPaymentStatusBadge(status) {
 
 /* ==================== TẢI DỮ LIỆU THANH TOÁN CHI PHÍ ==================== */
 async function loadPaymentsPage(page = 1) {
+  const ps = getPaymentState();
   const tbody = document.getElementById('payments-table-body');
   if (!tbody) return;
 
@@ -78,10 +140,10 @@ async function loadPaymentsPage(page = 1) {
 
   try {
     const res = await callAPI('getPaymentData', {
-      status: paymentState.statusFilter,
-      search: paymentState.searchQuery,
+      status: ps.statusFilter,
+      search: ps.searchQuery,
       page,
-      pageSize: paymentState.pageSize
+      pageSize: ps.pageSize
     });
 
     if (!res || !res.success) {
@@ -91,14 +153,12 @@ async function loadPaymentsPage(page = 1) {
     }
 
     loadedPages.payments = true;
-    paymentState.groups = res.groups || [];
-    paymentState.details = res.details || [];
-    paymentState.activeFiscalYear = res.activeFiscalYear || null;
+    ps.activeFiscalYear = res.activeFiscalYear || null;
 
     const fyBadge = document.getElementById('pay-fiscal-year-badge');
     if (fyBadge) {
-      fyBadge.textContent = paymentState.activeFiscalYear
-        ? `Năm tài chính: ${paymentState.activeFiscalYear.TenNamTaiChinh}`
+      fyBadge.textContent = ps.activeFiscalYear
+        ? `Năm tài chính: ${ps.activeFiscalYear.TenNamTaiChinh}`
         : 'Chưa mở năm tài chính';
     }
 
@@ -110,10 +170,10 @@ async function loadPaymentsPage(page = 1) {
     document.getElementById('pay-stat-paid-count').textContent = s.paidCount || 0;
     document.getElementById('pay-stat-paid-amount').textContent = formatCurrency(s.paidAmount || 0);
 
-    paymentState.items = res.payments || [];
-    const pg = res.pagination || { currentPage: 1, totalPages: 1, totalItems: paymentState.items.length };
-    paymentState.currentPage = pg.currentPage;
-    paymentState.totalPages = pg.totalPages;
+    ps.items = res.payments || [];
+    const pg = res.pagination || { currentPage: 1, totalPages: 1, totalItems: ps.items.length };
+    ps.currentPage = pg.currentPage;
+    ps.totalPages = pg.totalPages;
 
     document.getElementById('pay-pagination-info').textContent =
       `Hiển thị trang ${pg.currentPage} / ${pg.totalPages} (Tổng ${pg.totalItems} yêu cầu)`;
@@ -121,12 +181,12 @@ async function loadPaymentsPage(page = 1) {
     document.getElementById('btn-pay-prev').disabled = pg.currentPage <= 1;
     document.getElementById('btn-pay-next').disabled = pg.currentPage >= pg.totalPages;
 
-    if (!paymentState.items.length) {
+    if (!ps.items.length) {
       tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-slate-400">Không có yêu cầu thanh toán nào phù hợp.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = paymentState.items.map((item, idx) => {
+    tbody.innerHTML = ps.items.map((item, idx) => {
       const fileCount = [item.FileDinhKem1, item.FileDinhKem2, item.FileDinhKem3].filter(Boolean).length;
       return `
         <tr onclick="openPaymentDetailModal(${idx})" class="hover:bg-sky-50/60 cursor-pointer transition">
@@ -155,37 +215,42 @@ async function loadPaymentsPage(page = 1) {
 }
 
 function onPaymentFilterChange() {
-  paymentState.statusFilter = document.getElementById('pay-status-filter').value;
+  const ps = getPaymentState();
+  ps.statusFilter = document.getElementById('pay-status-filter').value;
   updatePaymentClearBtn();
   loadPaymentsPage(1);
 }
 
 function updatePaymentClearBtn() {
-  const hasFilter = Boolean(paymentState.searchQuery || paymentState.statusFilter !== 'ALL');
+  const ps = getPaymentState();
+  const hasFilter = Boolean(ps.searchQuery || ps.statusFilter !== 'ALL');
   document.getElementById('btn-clear-pay-search').classList.toggle('hidden', !hasFilter);
 }
 
 function clearPaymentSearch() {
+  const ps = getPaymentState();
   document.getElementById('pay-search-input').value = '';
   document.getElementById('pay-status-filter').value = 'ALL';
-  paymentState.searchQuery = '';
-  paymentState.statusFilter = 'ALL';
+  ps.searchQuery = '';
+  ps.statusFilter = 'ALL';
   updatePaymentClearBtn();
   loadPaymentsPage(1);
 }
 
 function changePaymentPage(delta) {
-  const next = paymentState.currentPage + delta;
-  if (next >= 1 && next <= paymentState.totalPages) {
+  const ps = getPaymentState();
+  const next = ps.currentPage + delta;
+  if (next >= 1 && next <= ps.totalPages) {
     loadPaymentsPage(next);
   }
 }
 
 /* ==================== CHI TIẾT YÊU CẦU THANH TOÁN ==================== */
 function openPaymentDetailModal(index) {
-  const item = paymentState.items[index];
+  const ps = getPaymentState();
+  const item = ps.items[index];
   if (!item) return;
-  paymentState.selectedItem = item;
+  ps.selectedItem = item;
 
   document.getElementById('pd-detail-code').textContent = item.MaYeuCauThanhToan;
   document.getElementById('pd-detail-status').innerHTML = getPaymentStatusBadge(item.TrangThaiYeuCau);
@@ -201,9 +266,9 @@ function openPaymentDetailModal(index) {
   document.getElementById('pd-detail-content').textContent = item.NoiDungYeuCau || '--';
 
   const files = [
-    { label: 'File đính kèm 1', url: item.FileDinhKem1 },
-    { label: 'File đính kèm 2', url: item.FileDinhKem2 },
-    { label: 'File đính kèm 3', url: item.FileDinhKem3 }
+    { label: 'Chứng từ 1', url: item.FileDinhKem1 },
+    { label: 'Chứng từ 2', url: item.FileDinhKem2 },
+    { label: 'Chứng từ 3', url: item.FileDinhKem3 }
   ].filter(f => sanitizeUrl(f.url) !== '#');
 
   const filesEl = document.getElementById('pd-detail-files');
@@ -245,17 +310,18 @@ function closePaymentDetailModal() {
 }
 
 async function openPaymentDetailByCode(code) {
+  const ps = getPaymentState();
   showLoading(true, 'Đang mở yêu cầu thanh toán...', `Đang tải thông tin mã ${code}`);
   try {
     const res = await callAPI('getPaymentByCode', { maYeuCau: code });
     showLoading(false);
     if (!res || !res.success) return showToast((res && res.message) || 'Không tìm thấy yêu cầu thanh toán.', 'error');
 
-    const idx = paymentState.items.findIndex(i => i.MaYeuCauThanhToan === code);
+    const idx = ps.items.findIndex(i => i.MaYeuCauThanhToan === code);
     if (idx >= 0) {
       openPaymentDetailModal(idx);
     } else {
-      paymentState.items.unshift(res.item);
+      ps.items.unshift(res.item);
       openPaymentDetailModal(0);
     }
   } catch {
@@ -265,44 +331,14 @@ async function openPaymentDetailByCode(code) {
 }
 
 /* ==================== FORM TẠO / CHỈNH SỬA YÊU CẦU THANH TOÁN ==================== */
-function populatePaymentGroupDropdown(selectedGroupCode = '', selectedDetailCode = '') {
-  const groupSelect = document.getElementById('pay-form-group');
-  groupSelect.innerHTML = '<option value="">-- Chọn nhóm chi phí --</option>' +
-    paymentState.groups.map(g =>
-      `<option value="${escapeAttr(g.MaNhomChiPhi)}">${escapeHTML(g.TenNhomChiPhi)}</option>`
-    ).join('');
-
-  if (selectedGroupCode) {
-    groupSelect.value = selectedGroupCode;
-  }
-  onPaymentGroupChange(selectedDetailCode);
-}
-
-function onPaymentGroupChange(preselectDetailCode = '') {
-  const selectedGroup = document.getElementById('pay-form-group').value;
-  const detailSelect = document.getElementById('pay-form-detail-cat');
-
-  const filteredDetails = selectedGroup
-    ? paymentState.details.filter(d => d.MaNhomChiPhi === selectedGroup)
-    : paymentState.details;
-
-  detailSelect.innerHTML = '<option value="">-- Chọn chi tiết chi phí --</option>' +
-    filteredDetails.map(d =>
-      `<option value="${escapeAttr(d.MaNhomChiPhiChiTiet)}">${escapeHTML(d.TenNhomChiPhiChiTiet)}</option>`
-    ).join('');
-
-  if (preselectDetailCode) {
-    detailSelect.value = preselectDetailCode;
-  }
-}
-
-function onPaymentAmountInput() {
-  const val = Number(document.getElementById('pay-form-amount').value) || 0;
-  document.getElementById('pay-form-amount-preview').textContent = formatCurrency(val);
+function triggerPaymentFileInput(slotIdx) {
+  const inputEl = document.getElementById(`pay-file-input-${slotIdx}`);
+  if (inputEl) inputEl.click();
 }
 
 function renderPaymentFileSlotUI(slotIdx) {
-  const slot = paymentState.fileSlots[slotIdx - 1];
+  const ps = getPaymentState();
+  const slot = ps.fileSlots[slotIdx - 1];
   const labelEl = document.getElementById(`pay-file-label-${slotIdx}`);
   const actionsEl = document.getElementById(`pay-file-actions-${slotIdx}`);
   const inputEl = document.getElementById(`pay-file-input-${slotIdx}`);
@@ -321,7 +357,7 @@ function renderPaymentFileSlotUI(slotIdx) {
     labelEl.textContent = 'Đang giữ tệp đã tải lên';
     labelEl.className = 'text-[11px] text-sky-700 font-semibold truncate';
     actionsEl.innerHTML = `
-      <button type="button" data-url="${escapeAttr(safeUrl)}" data-title="${escapeAttr('File đính kèm ' + slotIdx)}"
+      <button type="button" data-url="${escapeAttr(safeUrl)}" data-title="${escapeAttr('Chứng từ ' + slotIdx)}"
         onclick="openFilePreview(this.dataset.url, this.dataset.title)"
         class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" title="Xem file hiện tại">
         <i class="fa-regular fa-eye"></i>
@@ -339,33 +375,37 @@ function renderPaymentFileSlotUI(slotIdx) {
 }
 
 function onPaymentFileChange(slotIdx) {
+  const ps = getPaymentState();
   const inputEl = document.getElementById(`pay-file-input-${slotIdx}`);
   const file = inputEl.files && inputEl.files[0];
   if (!file) return;
 
   if (file.size > 10 * 1024 * 1024) {
     inputEl.value = '';
-    return showToast(`File đính kèm ${slotIdx} vượt quá dung lượng tối đa 10MB.`, 'error');
+    return showToast(`Chứng từ ${slotIdx} vượt quá dung lượng tối đa 10MB.`, 'error');
   }
 
-  paymentState.fileSlots[slotIdx - 1].mode = 'new';
+  ps.fileSlots[slotIdx - 1].mode = 'new';
   renderPaymentFileSlotUI(slotIdx);
 }
 
 function clearPaymentFileSlot(slotIdx) {
+  const ps = getPaymentState();
   const inputEl = document.getElementById(`pay-file-input-${slotIdx}`);
   inputEl.value = '';
-  paymentState.fileSlots[slotIdx - 1] = { mode: 'empty', existingUrl: '' };
+  ps.fileSlots[slotIdx - 1] = { mode: 'empty', existingUrl: '' };
   renderPaymentFileSlotUI(slotIdx);
 }
 
 function openCreatePaymentModal() {
-  paymentState.editingItem = null;
+  const ps = getPaymentState();
+  ps.editingItem = null;
   document.getElementById('form-payment-submit').reset();
   document.getElementById('pay-form-modal-title').textContent = 'Tạo yêu cầu thanh toán chi phí';
+  document.getElementById('pay-form-amount').value = '';
 
-  populatePaymentGroupDropdown('', '');
-  document.getElementById('pay-form-amount-preview').textContent = '0 ₫';
+  const sugEl = document.getElementById('pay-bank-suggestions');
+  if (sugEl) sugEl.classList.add('hidden');
 
   if (currentUser && currentUser.HoTenNhanVien) {
     document.getElementById('pay-form-acc-name').value = removeAccents(currentUser.HoTenNhanVien).toUpperCase();
@@ -373,7 +413,7 @@ function openCreatePaymentModal() {
 
   for (let i = 1; i <= 3; i++) {
     document.getElementById(`pay-file-input-${i}`).value = '';
-    paymentState.fileSlots[i - 1] = { mode: 'empty', existingUrl: '' };
+    ps.fileSlots[i - 1] = { mode: 'empty', existingUrl: '' };
     renderPaymentFileSlotUI(i);
   }
 
@@ -381,27 +421,34 @@ function openCreatePaymentModal() {
 }
 
 function openEditPaymentModalFromDetail() {
-  const item = paymentState.selectedItem;
+  const ps = getPaymentState();
+  const item = ps.selectedItem;
   if (!item) return;
 
+  const canEdit = item.TrangThaiYeuCau === 'Chờ xem xét' || item.TrangThaiYeuCau === 'Yêu cầu điều chỉnh';
+  if (!canEdit) {
+    return showToast('Chỉ được chỉnh sửa yêu cầu ở trạng thái Chờ xem xét hoặc Yêu cầu điều chỉnh.', 'error');
+  }
+
   closePaymentDetailModal();
-  paymentState.editingItem = item;
+  ps.editingItem = item;
   document.getElementById('form-payment-submit').reset();
   document.getElementById('pay-form-modal-title').textContent = `Chỉnh sửa yêu cầu ${item.MaYeuCauThanhToan}`;
 
-  populatePaymentGroupDropdown(item.MaNhomChiPhi, item.MaNhomChiPhiChiTiet);
-  document.getElementById('pay-form-amount').value = item.SoTienYeuCau;
-  onPaymentAmountInput();
+  document.getElementById('pay-form-amount').value = formatPaymentAmountDisplay(item.SoTienYeuCau);
   document.getElementById('pay-form-content').value = item.NoiDungYeuCau || '';
   document.getElementById('pay-form-bank').value = item.NganHang || '';
   document.getElementById('pay-form-acc-num').value = item.SoTaiKhoan || '';
   document.getElementById('pay-form-acc-name').value = item.ChuTaiKhoan || '';
 
+  const sugEl = document.getElementById('pay-bank-suggestions');
+  if (sugEl) sugEl.classList.add('hidden');
+
   const existingFiles = [item.FileDinhKem1, item.FileDinhKem2, item.FileDinhKem3];
   for (let i = 1; i <= 3; i++) {
     document.getElementById(`pay-file-input-${i}`).value = '';
     const url = existingFiles[i - 1] || '';
-    paymentState.fileSlots[i - 1] = url
+    ps.fileSlots[i - 1] = url
       ? { mode: 'keep', existingUrl: url }
       : { mode: 'empty', existingUrl: '' };
     renderPaymentFileSlotUI(i);
@@ -411,12 +458,15 @@ function openEditPaymentModalFromDetail() {
 }
 
 function closePaymentFormModal() {
+  const sugEl = document.getElementById('pay-bank-suggestions');
+  if (sugEl) sugEl.classList.add('hidden');
   document.getElementById('payment-form-modal').classList.add('hidden');
 }
 
 /* ==================== HUỶ YÊU CẦU THANH TOÁN ==================== */
 function openPaymentCancelConfirmModal() {
-  const item = paymentState.selectedItem;
+  const ps = getPaymentState();
+  const item = ps.selectedItem;
   if (!item) return;
   document.getElementById('pay-cancel-code').textContent = item.MaYeuCauThanhToan;
   document.getElementById('payment-cancel-modal').classList.remove('hidden');
@@ -427,7 +477,8 @@ function closePaymentCancelConfirmModal() {
 }
 
 async function confirmCancelPayment() {
-  const item = paymentState.selectedItem;
+  const ps = getPaymentState();
+  const item = ps.selectedItem;
   if (!item) return;
 
   await runWithActionLock(`cancel-payment:${item.MaYeuCauThanhToan}`, null, async () => {
@@ -440,7 +491,7 @@ async function confirmCancelPayment() {
 
       showToast(res.message, 'success');
       closePaymentDetailModal();
-      loadPaymentsPage(paymentState.currentPage);
+      loadPaymentsPage(ps.currentPage);
     } catch {
       showLoading(false);
       showToast('Lỗi kết nối khi huỷ yêu cầu thanh toán.', 'error');
@@ -450,11 +501,27 @@ async function confirmCancelPayment() {
 
 /* ==================== KHỞI TẠO SỰ KIỆN ==================== */
 function initPaymentHandlers() {
+  const ps = getPaymentState();
+  loadBankList();
+
+  const bankInput = document.getElementById('pay-form-bank');
+  if (bankInput) {
+    bankInput.addEventListener('focus', () => renderBankSuggestions(bankInput.value));
+    bankInput.addEventListener('input', (e) => renderBankSuggestions(e.target.value));
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('pay-bank-autocomplete-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        const sugEl = document.getElementById('pay-bank-suggestions');
+        if (sugEl) sugEl.classList.add('hidden');
+      }
+    });
+  }
+
   const searchForm = document.getElementById('form-search-payments');
   if (searchForm) {
     searchForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      paymentState.searchQuery = document.getElementById('pay-search-input').value.trim();
+      ps.searchQuery = document.getElementById('pay-search-input').value.trim();
       updatePaymentClearBtn();
       loadPaymentsPage(1);
     });
@@ -466,21 +533,19 @@ function initPaymentHandlers() {
       e.preventDefault();
 
       await runWithActionLock('save-payment', submitForm, async () => {
-        const maNhomChiPhiChiTiet = document.getElementById('pay-form-detail-cat').value.trim();
-        const soTienYeuCau = Number(document.getElementById('pay-form-amount').value) || 0;
+        const soTienYeuCau = parsePaymentAmountRaw(document.getElementById('pay-form-amount').value);
         const noiDungYeuCau = document.getElementById('pay-form-content').value.trim();
         const nganHang = document.getElementById('pay-form-bank').value.trim();
         const soTaiKhoan = document.getElementById('pay-form-acc-num').value.trim();
         const chuTaiKhoan = document.getElementById('pay-form-acc-name').value.trim().toUpperCase();
 
-        if (!maNhomChiPhiChiTiet) return showToast('Vui lòng chọn Nhóm chi phí chi tiết.', 'error');
         if (soTienYeuCau <= 0) return showToast('Số tiền yêu cầu phải lớn hơn 0.', 'error');
-        if (!noiDungYeuCau) return showToast('Vui lòng nhập nội dung yêu cầu thanh toán.', 'error');
+        if (!noiDungYeuCau) return showToast('Vui lòng nhập nội dung thanh toán.', 'error');
         if (!nganHang || !soTaiKhoan || !chuTaiKhoan) {
-          return showToast('Vui lòng nhập đầy đủ thông tin tài khoản ngân hàng.', 'error');
+          return showToast('Vui lòng nhập đầy đủ thông tin tài khoản nhận thanh toán.', 'error');
         }
 
-        const isEditing = Boolean(paymentState.editingItem);
+        const isEditing = Boolean(ps.editingItem);
         showLoading(
           true,
           isEditing ? 'Đang cập nhật yêu cầu thanh toán...' : 'Đang gửi yêu cầu thanh toán...',
@@ -490,7 +555,7 @@ function initPaymentHandlers() {
         try {
           const filesPayload = [];
           for (let i = 1; i <= 3; i++) {
-            const slot = paymentState.fileSlots[i - 1];
+            const slot = ps.fileSlots[i - 1];
             const inputEl = document.getElementById(`pay-file-input-${i}`);
             if (slot.mode === 'new' && inputEl.files && inputEl.files.length > 0) {
               filesPayload.push(await readFileAsBase64(inputEl));
@@ -503,8 +568,7 @@ function initPaymentHandlers() {
 
           const actionName = isEditing ? 'updatePaymentRequest' : 'createPaymentRequest';
           const payload = {
-            maYeuCauThanhToan: isEditing ? paymentState.editingItem.MaYeuCauThanhToan : '',
-            maNhomChiPhiChiTiet,
+            maYeuCauThanhToan: isEditing ? ps.editingItem.MaYeuCauThanhToan : '',
             soTienYeuCau,
             noiDungYeuCau,
             nganHang,

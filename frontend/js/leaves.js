@@ -1,6 +1,6 @@
 const currentYearVN = new Date().getFullYear();
 
-const leaveState = {
+window.leaveState = Object.assign(window.leaveState || {}, {
   calendarYear: currentYearVN,
   filterYear: currentYearVN,
   searchQuery: '',
@@ -16,9 +16,9 @@ const leaveState = {
   companyEvents: [],
   holidaySet: new Set(),
   eventMap: {}
-};
+});
 
-const leaveFormState = {
+window.leaveFormState = Object.assign(window.leaveFormState || {}, {
   selectedType: null,
   pickerYear: currentYearVN,
   pickerMonth: new Date().getMonth(),
@@ -29,7 +29,7 @@ const leaveFormState = {
   calculatedDays: 0,
   isValid: false,
   validationMsg: ''
-};
+});
 
 /* ---------- HELPER NGÀY THÁNG ---------- */
 function toISOFromDate(d) {
@@ -115,6 +115,8 @@ async function loadLeavesPage(page = 1) {
     });
 
     const phepNamNay = Number(((Number(res.quota.tongDuocCap) || 0) + (Number(res.quota.thamNien) || 0)).toFixed(2));
+    const tongDaNghi = Number(((Number(res.quota.phepTonDaSuDung) || 0) + (Number(res.quota.soNgayDaNghi) || 0)).toFixed(2));
+
     document.getElementById('leave-quota-year').textContent = res.quota.namApDung;
     document.getElementById('leave-quota-remaining').textContent = `${res.quota.conHieuLuc} ngày`;
     document.getElementById('leave-quota-granted').textContent = `${phepNamNay} ngày`;
@@ -122,7 +124,7 @@ async function loadLeavesPage(page = 1) {
     document.getElementById('leave-quota-carryover-exp').textContent = res.quota.ngayHetHanPhepTon
       ? `HSD: ${res.quota.ngayHetHanPhepTon}`
       : 'Không có hạn';
-    document.getElementById('leave-quota-used').textContent = `${res.quota.daNghi} ngày`;
+    document.getElementById('leave-quota-used').textContent = `${tongDaNghi} ngày`;
 
     document.getElementById('leave-pending-count').textContent = res.pendingCount;
     document.getElementById('leave-quota-pending-days').textContent = `${res.quota.choDuyet} ngày`;
@@ -665,10 +667,7 @@ function recalculateLeaveSelection() {
     endSessionWrap.classList.remove('opacity-50', 'pointer-events-none');
   }
 
-  const expISO = leaveState.quota ? leaveState.quota.ngayHetHanPhepTonISO : '';
   let totalDays = 0;
-  let eligibleCarryOverDays = 0;
-
   if (sISO && eISO) {
     const startD = parseISOToDate(sISO);
     const endD = parseISOToDate(eISO);
@@ -680,17 +679,14 @@ function recalculateLeaveSelection() {
       const isOff = (dow === 0 || dow === 6 || leaveState.holidaySet.has(iso));
 
       if (!isOff) {
-        let weight = 1;
         if (isSingleDay) {
-          weight = (leaveFormState.startSession === 'Nguyên ngày') ? 1 : 0.5;
+          totalDays += (leaveFormState.startSession === 'Nguyên ngày') ? 1 : 0.5;
         } else if (iso === sISO) {
-          weight = (leaveFormState.startSession === 'Nguyên ngày') ? 1 : 0.5;
+          totalDays += (leaveFormState.startSession === 'Nguyên ngày') ? 1 : 0.5;
         } else if (iso === eISO) {
-          weight = (leaveFormState.endSession === 'Nguyên ngày') ? 1 : 0.5;
-        }
-        totalDays += weight;
-        if (!expISO || iso <= expISO) {
-          eligibleCarryOverDays += weight;
+          totalDays += (leaveFormState.endSession === 'Nguyên ngày') ? 1 : 0.5;
+        } else {
+          totalDays += 1;
         }
       }
       cur.setDate(cur.getDate() + 1);
@@ -698,7 +694,6 @@ function recalculateLeaveSelection() {
   }
 
   totalDays = Number(totalDays.toFixed(2));
-  eligibleCarryOverDays = Number(eligibleCarryOverDays.toFixed(2));
   leaveFormState.calculatedDays = totalDays;
   document.getElementById('lv-calc-total-days').textContent = `${totalDays} ngày`;
 
@@ -717,19 +712,16 @@ function recalculateLeaveSelection() {
 
   if (selectedType && selectedType.TruQuyPhepNam && leaveState.quota) {
     const q = leaveState.quota;
-    const deductCarryOver = Number(Math.min(q.phepTon, eligibleCarryOverDays).toFixed(2));
-    const deductCurrentYear = Number(Math.max(0, totalDays - deductCarryOver).toFixed(2));
-    const availableCurrentYear = Math.max(0, Number((q.tongDuocCap + q.thamNien - q.daNghi - q.choDuyet).toFixed(2)));
-    const availableForThisRequest = Number((availableCurrentYear + deductCarryOver).toFixed(2));
-    const remaining = Number((availableForThisRequest - totalDays).toFixed(2));
+    const available = Number(q.conHieuLuc) || 0;
+    const remaining = Number((available - totalDays).toFixed(2));
 
-    document.getElementById('lv-annual-available').textContent = `${availableForThisRequest} ngày`;
+    document.getElementById('lv-annual-available').textContent = `${available} ngày`;
     document.getElementById('lv-annual-remaining').textContent = `${remaining} ngày`;
     document.getElementById('lv-annual-remaining').className = `text-base font-extrabold ${remaining < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
     annualBox.classList.remove('hidden');
 
-    if (!errMsg && deductCurrentYear > availableCurrentYear) {
-      errMsg = `Số ngày xin nghỉ (${totalDays} ngày) vượt quá số phép khả dụng (${availableForThisRequest} ngày).`;
+    if (!errMsg && totalDays > available) {
+      errMsg = `Số ngày xin nghỉ (${totalDays} ngày) vượt quá số phép khả dụng (${available} ngày).`;
     }
   } else {
     annualBox.classList.add('hidden');

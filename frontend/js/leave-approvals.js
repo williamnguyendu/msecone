@@ -1,12 +1,12 @@
-const leaveApprovalState = {
-  filterYear: new Date().getFullYear(),
+window.leaveApprovalState = Object.assign(window.leaveApprovalState || {}, {
+  filterYear: 'ALL',
   searchQuery: '',
   currentPage: 1,
   totalPages: 1,
   pageSize: 20,
   items: [],
   selectedItem: null
-};
+});
 
 async function loadLeaveApprovalsPage(page = 1) {
   const tbody = document.getElementById('la-table-body');
@@ -22,51 +22,56 @@ async function loadLeaveApprovalsPage(page = 1) {
       pageSize: leaveApprovalState.pageSize
     });
 
-    if (!res.success) {
-      tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-rose-500">${res.message || 'Không có quyền truy cập.'}</td></tr>`;
-      return showToast(res.message || 'Lỗi tải dữ liệu phê duyệt nghỉ phép.', 'error');
+    if (!res || !res.success) {
+      const msg = (res && res.message) || 'Không có quyền truy cập.';
+      tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-rose-500">${escapeHTML(msg)}</td></tr>`;
+      return showToast(msg, 'error');
     }
 
     loadedPages.leaveApprovals = true;
 
-    // Cập nhật dropdown lọc Năm (tối đa 2 năm trước năm hiện tại trở về sau)
     const yearSelect = document.getElementById('la-filter-year');
-    const years = res.availableYears || [new Date().getFullYear()];
-    yearSelect.innerHTML = years.map(y => `<option value="${y}">Năm ${y}</option>`).join('');
-    yearSelect.value = String(leaveApprovalState.filterYear);
+    if (yearSelect) {
+      const years = res.availableYears || [new Date().getFullYear()];
+      yearSelect.innerHTML =
+        `<option value="ALL">Tất cả các năm</option>` +
+        years.map(y => `<option value="${Number(y)}">Năm ${Number(y)}</option>`).join('');
+      yearSelect.value = String(leaveApprovalState.filterYear);
+    }
 
-    leaveApprovalState.items = res.leaves || [];
-    leaveApprovalState.currentPage = res.pagination.currentPage;
-    leaveApprovalState.totalPages = res.pagination.totalPages;
+    leaveApprovalState.items = res.items || res.leaves || [];
+    const pg = res.pagination || { currentPage: 1, totalPages: 1, totalItems: leaveApprovalState.items.length };
+    leaveApprovalState.currentPage = pg.currentPage;
+    leaveApprovalState.totalPages = pg.totalPages;
 
     document.getElementById('la-pagination-info').textContent =
-      `Hiển thị trang ${res.pagination.currentPage} / ${res.pagination.totalPages} (Tổng ${res.pagination.totalItems} đơn)`;
-    document.getElementById('la-pagination-current').textContent = res.pagination.currentPage;
-    document.getElementById('btn-la-prev').disabled = res.pagination.currentPage <= 1;
-    document.getElementById('btn-la-next').disabled = res.pagination.currentPage >= res.pagination.totalPages;
+      `Hiển thị trang ${pg.currentPage} / ${pg.totalPages} (Tổng ${pg.totalItems} đơn)`;
+    document.getElementById('la-pagination-current').textContent = pg.currentPage;
+    document.getElementById('btn-la-prev').disabled = pg.currentPage <= 1;
+    document.getElementById('btn-la-next').disabled = pg.currentPage >= pg.totalPages;
 
     if (!leaveApprovalState.items.length) {
-      tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">Không có đơn nghỉ phép nào cần phê duyệt trong năm này.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="py-8 text-center text-slate-400">Không có đơn nghỉ phép nào cần phê duyệt.</td></tr>';
       return;
     }
 
     tbody.innerHTML = leaveApprovalState.items.map((item, idx) => `
       <tr onclick="openLeaveApprovalDetailModal(${idx})" class="hover:bg-sky-50/60 cursor-pointer transition">
-        <td class="py-3.5 px-4 font-semibold text-sky-700 whitespace-nowrap">${item.MaDonXinNghiPhep}</td>
+        <td class="py-3.5 px-4 font-semibold text-sky-700 whitespace-nowrap">${escapeHTML(item.MaDonXinNghiPhep)}</td>
         <td class="py-3.5 px-4 whitespace-nowrap">
-          <div class="font-semibold text-slate-800">${item.HoTen_XinNghi}</div>
-          <div class="text-xs text-slate-400">${item.MaNhanVien_XinNghi}</div>
+          <div class="font-semibold text-slate-800">${escapeHTML(item.HoTen_XinNghi)}</div>
+          <div class="text-xs text-slate-400">${escapeHTML(item.MaNhanVien_XinNghi)}</div>
         </td>
         <td class="py-3.5 px-4 text-xs">
-          <div class="font-semibold text-slate-700">${item.TenLoaiPhep}</div>
-          <div class="text-slate-400">${item.MaDanhMucPhep}</div>
+          <div class="font-semibold text-slate-700">${escapeHTML(item.TenLoaiPhep)}</div>
+          <div class="text-slate-400">${escapeHTML(item.MaDanhMucPhep)}</div>
         </td>
-        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${item.NgayBatDauNghi}</td>
-        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${item.NgayKetThucNghi}</td>
-        <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.TongSoNgayNghiThucTe} ngày</td>
-        <td class="py-3.5 px-4 text-slate-600 max-w-xs truncate">${item.NoiDungNghi}</td>
+        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHTML(item.NgayBatDauNghi)}</td>
+        <td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">${escapeHTML(item.NgayKetThucNghi)}</td>
+        <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${escapeHTML(item.TongSoNgayNghiThucTe)} ngày</td>
+        <td class="py-3.5 px-4 text-slate-600 max-w-xs truncate">${escapeHTML(item.NoiDungNghi)}</td>
         <td class="py-3.5 px-4">${getLeaveStatusBadge(item.TrangThai)}</td>
-        <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${item.ThoiGianTaoDon || '--'}</td>
+        <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${escapeHTML(item.ThoiGianTaoDon || '--')}</td>
       </tr>
     `).join('');
   } catch {
@@ -75,7 +80,7 @@ async function loadLeaveApprovalsPage(page = 1) {
 }
 
 function onLeaveApprovalYearChange(val) {
-  leaveApprovalState.filterYear = Number(val);
+  leaveApprovalState.filterYear = val === 'ALL' ? 'ALL' : Number(val);
   loadLeaveApprovalsPage(1);
 }
 
@@ -112,16 +117,19 @@ function populateLeaveApprovalDetail(item) {
   document.getElementById('la-detail-note').textContent = item.GhiChu || 'Không có ghi chú.';
 
   const fileEl = document.getElementById('la-detail-file');
-  if (item.FileDinhKem) {
+  const safeUrl = sanitizeUrl(item.FileDinhKem);
+  if (item.FileDinhKem && safeUrl !== '#') {
+    const title = `Minh chứng đơn ${item.MaDonXinNghiPhep}`;
     fileEl.innerHTML = `
       <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-sky-50 border border-sky-100">
         <span class="text-sky-800 font-semibold truncate"><i class="fa-solid fa-paperclip mr-2"></i>File đính kèm minh chứng</span>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="openFilePreview('${item.FileDinhKem.replace(/'/g, "\\'")}', 'Minh chứng đơn ${item.MaDonXinNghiPhep}')"
+          <button type="button" data-url="${escapeAttr(safeUrl)}" data-title="${escapeAttr(title)}"
+            onclick="openFilePreview(this.dataset.url, this.dataset.title)"
             class="px-2.5 py-1 rounded-md bg-sky-600 hover:bg-sky-700 text-white font-semibold transition">
             <i class="fa-regular fa-eye mr-1"></i>Xem trước
           </button>
-          <a href="${item.FileDinhKem}" target="_blank" rel="noopener"
+          <a href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener noreferrer"
             class="px-2 py-1 rounded-md bg-white border border-sky-200 hover:bg-sky-100 text-sky-700 font-semibold transition" title="Mở tab mới">
             <i class="fa-solid fa-arrow-up-right-from-square"></i>
           </a>
@@ -132,7 +140,6 @@ function populateLeaveApprovalDetail(item) {
     fileEl.innerHTML = '<span class="text-slate-400">Không có file đính kèm.</span>';
   }
 
-  // Chỉ hiển thị 2 nút Duyệt và Từ chối khi trạng thái là Chờ duyệt
   const isPending = item.TrangThai === 'Chờ duyệt';
   document.getElementById('la-action-buttons').classList.toggle('hidden', !isPending);
   document.getElementById('la-detail-modal').classList.remove('hidden');
@@ -177,20 +184,22 @@ async function confirmApproveLeave() {
   const item = leaveApprovalState.selectedItem;
   if (!item) return;
 
-  closeApproveConfirmModal();
-  showLoading(true, 'Đang phê duyệt đơn nghỉ phép...', 'Đang cập nhật quỹ phép năm và gửi thông báo');
-  try {
-    const res = await callAPI('approveLeaveRequest', { maDon: item.MaDonXinNghiPhep });
-    showLoading(false);
-    if (!res.success) return showToast(res.message, 'error');
+  await runWithActionLock(`approve-leave:${item.MaDonXinNghiPhep}`, null, async () => {
+    closeApproveConfirmModal();
+    showLoading(true, 'Đang phê duyệt đơn nghỉ phép...', 'Đang cập nhật quỹ phép năm và gửi thông báo');
+    try {
+      const res = await callAPI('approveLeaveRequest', { maDon: item.MaDonXinNghiPhep });
+      showLoading(false);
+      if (!res.success) return showToast(res.message, 'error');
 
-    showToast(res.message, 'success');
-    closeLeaveApprovalDetailModal();
-    loadLeaveApprovalsPage(leaveApprovalState.currentPage);
-  } catch {
-    showLoading(false);
-    showToast('Lỗi kết nối khi duyệt đơn nghỉ phép.', 'error');
-  }
+      showToast(res.message, 'success');
+      closeLeaveApprovalDetailModal();
+      loadLeaveApprovalsPage(leaveApprovalState.currentPage);
+    } catch {
+      showLoading(false);
+      showToast('Lỗi kết nối khi duyệt đơn nghỉ phép.', 'error');
+    }
+  });
 }
 
 /* ---------- TỪ CHỐI ĐƠN ---------- */
@@ -227,20 +236,22 @@ function initLeaveApprovalHandlers() {
       const reason = document.getElementById('la-reject-reason').value.trim();
       if (!reason) return showToast('Vui lòng nhập lý do từ chối.', 'error');
 
-      closeRejectConfirmModal();
-      showLoading(true, 'Đang từ chối đơn nghỉ phép...', 'Đang cập nhật trạng thái và gửi thông báo');
-      try {
-        const res = await callAPI('rejectLeaveRequest', { maDon: item.MaDonXinNghiPhep, ghiChu: reason });
-        showLoading(false);
-        if (!res.success) return showToast(res.message, 'error');
+      await runWithActionLock(`reject-leave:${item.MaDonXinNghiPhep}`, rejectForm, async () => {
+        closeRejectConfirmModal();
+        showLoading(true, 'Đang từ chối đơn nghỉ phép...', 'Đang cập nhật trạng thái và gửi thông báo');
+        try {
+          const res = await callAPI('rejectLeaveRequest', { maDon: item.MaDonXinNghiPhep, ghiChu: reason });
+          showLoading(false);
+          if (!res.success) return showToast(res.message, 'error');
 
-        showToast(res.message, 'success');
-        closeLeaveApprovalDetailModal();
-        loadLeaveApprovalsPage(leaveApprovalState.currentPage);
-      } catch {
-        showLoading(false);
-        showToast('Lỗi kết nối khi từ chối đơn nghỉ phép.', 'error');
-      }
+          showToast(res.message, 'success');
+          closeLeaveApprovalDetailModal();
+          loadLeaveApprovalsPage(leaveApprovalState.currentPage);
+        } catch {
+          showLoading(false);
+          showToast('Lỗi kết nối khi từ chối đơn nghỉ phép.', 'error');
+        }
+      });
     });
   }
 }
